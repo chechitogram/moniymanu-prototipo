@@ -109,6 +109,8 @@ details{background:var(--card);border:1px solid var(--line);border-radius:16px;m
 summary{cursor:pointer;padding:16px 18px;font:800 17px Nunito;list-style:none;display:flex;justify-content:space-between;gap:12px}
 summary::after{content:"+";color:var(--plum);font-size:22px;line-height:1}details[open] summary::after{content:"–"}
 details p{padding:0 18px 16px;color:var(--soft)}
+.faqall summary{font:900 24px Nunito;color:var(--plum);flex-wrap:wrap;align-items:center}.faqall summary small{font:600 14px "Nunito Sans";color:var(--soft);margin-right:auto;margin-left:12px}
+.faqall #faq{padding:0 18px 12px;display:grid;gap:14px}.qa{border-top:1px solid var(--line);padding-top:12px}.qa b{font-family:Nunito;font-size:17px}.qa p{padding:4px 0 0}
 footer{background:var(--plum);color:#fff}
 footer a{color:#fff}
 .foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
@@ -238,10 +240,6 @@ footer a{color:#fff}
   <div class="revs" id="revs"></div>
 </div></section>
 
-<section class="band" id="preguntas"><div class="wrap" style="max-width:860px">
-  <h2>Preguntas frecuentes</h2>
-  <div id="faq" style="margin-top:16px"></div>
-</div></section>
 
 <section class="band" style="background:var(--plum2)"><div class="wrap zone">
   <div><h2>Dónde trabajamos</h2><p class="lead">En el norte de Usaquén: de la calle 170 a la calle 193, entre la Autopista Norte y la carrera 7.</p>
@@ -318,6 +316,9 @@ footer a{color:#fff}
   </div>
 </div></section>
 
+<section class="band" id="preguntas" style="padding-top:28px;padding-bottom:28px"><div class="wrap" style="max-width:860px">
+  <details class="faqall"><summary><span>Preguntas frecuentes</span><small>10 preguntas · toca para ver todas</small></summary><div id="faq"></div></details>
+</div></section>
 </main>
 
 <footer class="band"><div class="wrap foot">
@@ -361,7 +362,7 @@ const faq=[
  ['¿Mi mascota necesita vacunas?','Sí, al día. Si le falta alguna, te asesoramos y te acompañamos para ponerla antes del servicio.'],
  ['¿Quién va a ir a mi casa?','Moni o Manu. Al confirmar tu reserva te enviamos el nombre, la foto y el teléfono de quien te va a cuidar.'],
  ['¿Qué pasa si mi mascota se enferma?','Te avisamos de inmediato. Manu estudia 9º semestre de veterinaria y sabe reconocer una urgencia; con tu autorización la llevamos a tu veterinario o al más cercano.']];
-$('#faq').innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+$('#faq').innerHTML=faq.map(f=>`<div class="qa"><b>${f[0]}</b><p>${f[1]}</p></div>`).join('');
 
 /* disponibilidad: agenda de ejemplo por cuidadora */
 const kinds={visita:['Visita',24],noche:['Noche en casa',48],paseo:['Paseo',12]};
