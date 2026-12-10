@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Prototipo de la página de reservas de Moni & Manu, Cuidado en Casa: cuidado de gatos y otras mascotas a domicilio. Tiene carrusel de promociones, servicios sin precio, calendario de disponibilidad, perfiles de las cuidadoras, preguntas frecuentes y un chat que cotiza y arma una factura con el anticipo. Estilo cálido en morado y terracota, como una landing de servicio local.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light">
 <style>
 /* VOICE everyday, warm and trustworthy: a neighbour's service, not a tech startup
    IDEA the KV poster of Moni & Manu turned into a page: cream paper, purple house-and-cat, photo circles
@@ -14,8 +15,8 @@
    COLOUR cream ground, plum purple dominant, terracotta only for booking actions
    TYPE Nunito 900 for titles (rounded like the KV) + Nunito Sans
    LAYOUT laptop: hero text left, photos+house right; phone: title, photos, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#fbf5ec,#1d1626);--card:light-dark(#ffffff,#2a2136);--ink:light-dark(#2b1d3a,#f3ecf8);--soft:light-dark(#6b5a7d,#c9bcd8);--plum:light-dark(#5b2e83,#c59ae8);--plum2:light-dark(#ece0f5,#3a2b4b);--terra:#d9693e;--terra-d:#b9532d;--line:light-dark(#e7dcef,#3d3150);--moni:light-dark(#1f7a6b,#3fae9a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#fbf5ec,#1d1626);--card:light-dark(#ffffff,#2a2136);--ink:light-dark(#2b1d3a,#f3ecf8);--soft:light-dark(#6b5a7d,#c9bcd8);--plum:light-dark(#5b2e83,#c59ae8);--plum2:light-dark(#ece0f5,#3a2b4b);--terra:#d9693e;--terra-d:#b9532d;--line:light-dark(#e7dcef,#3d3150);--moni:light-dark(#1f7a6b,#3fae9a)}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
@@ -432,7 +433,7 @@ function bill(){
 function lead(){
  step(1);say('Antes de cotizar, ¿cómo te llamas y cómo te contactamos?');
  const f=document.createElement('form');f.className='form';
- f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name"><input id="lp" required type="tel" placeholder="Celular" autocomplete="tel"><input id="le" required type="email" placeholder="Correo" autocomplete="email"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
+ f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]{2,40}" maxlength="40" data-v="name"><input id="lp" required type="tel" placeholder="Celular (10 dígitos, ej. 3001234567)" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="3[0-9]{9}" data-v="tel"><input id="le" required type="email" placeholder="Correo (ej. nombre@gmail.com)" autocomplete="email" pattern="[^@ ]+@[^@ ]+[.][A-Za-z]{2,}([.][A-Za-z]{2,})?" data-v="mail"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
  f.onsubmit=e=>{e.preventDefault();st.name=$('#ln').value.trim();st.phone=$('#lp').value.trim();f.remove();say(esc(st.name),1);bill();service()};msgs.append(f)}
 function service(){
  if(st.k){if(st.promo)say(`Mucho gusto, ${esc(st.name)}.`);return pet()}
@@ -555,13 +556,21 @@ function openChat(k,date){
  setTimeout(()=>{const i=msgs.querySelector('input');if(i)i.focus({preventScroll:true})},500)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;const v=b.dataset.chat;
  if(v&&!kinds[v]){openChat();if(promos.some(p=>p.t===v))promoFlow(v);else{if(st.name)say('Me interesa: '+esc(v),1);else st.combo=v}}else openChat(v)});
+/* Reglas de llenado: nombre solo letras; celular colombiano 10 dígitos que empieza por 3; correo con @ y dominio */
+const VMSG={name:'Escribe solo letras y espacios (mínimo 2).',tel:'Escribe tu celular de 10 dígitos, empezando por 3. Ej: 3001234567.',mail:'Escribe un correo válido, por ejemplo nombre@gmail.com o nombre@empresa.co.'};
+msgs.addEventListener('input',e=>{const t=e.target,v=t.dataset&&t.dataset.v;if(!v)return;
+ if(v==='tel'){let d=t.value.replace(/\D/g,'');if(d.length>10&&d.startsWith('57'))d=d.slice(2);t.value=d.slice(0,10)}
+ if(v==='name')t.value=t.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]/g,'').replace(/\s{2,}/g,' ');
+ if(v==='mail')t.value=t.value.replace(/\s/g,'').toLowerCase();
+ t.setCustomValidity('')});
+msgs.addEventListener('invalid',e=>{const t=e.target,v=t.dataset&&t.dataset.v;if(v&&!t.validity.valueMissing)t.setCustomValidity(VMSG[v])},true);
 function start(){
  say('¡Hola! Somos Moni y Manu. ¿En qué te ayudamos?');
  opts(['Quiero cotizar o reservar','Voy a cancelar un servicio'],i=>i?cancelFlow():lead())}
 function cancelFlow(){
  step(0);say('Lamentamos que no puedas. Para cancelar necesitamos tu nombre, tu celular y el código de reserva que te dimos (empieza por MM-).');
  const f=document.createElement('form');f.className='form';
- f.innerHTML=`<input id="cn" required placeholder="Nombre" autocomplete="name" value="${esc(st.name||'')}"><input id="cp" required type="tel" placeholder="Celular" autocomplete="tel" value="${esc(st.phone||'')}"><input id="cc" placeholder="Código de reserva (MM-1234)" value="${st.res?st.res.code:''}"><label><input type="checkbox" id="nc">No tengo el código</label><button class="btn go">Seguir</button>`;
+ f.innerHTML=`<input id="cn" required placeholder="Nombre" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]{2,40}" maxlength="40" data-v="name" value="${esc(st.name||'')}"><input id="cp" required type="tel" placeholder="Celular (10 dígitos)" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="3[0-9]{9}" data-v="tel" value="${esc(st.phone||'')}"><input id="cc" placeholder="Código de reserva (MM-1234)" value="${st.res?st.res.code:''}"><label><input type="checkbox" id="nc">No tengo el código</label><button class="btn go">Seguir</button>`;
  const cc=f.querySelector('#cc'),nc=f.querySelector('#nc');nc.onchange=()=>{cc.disabled=nc.checked};
  f.onsubmit=e=>{e.preventDefault();const name=f.querySelector('#cn').value.trim(),phone=f.querySelector('#cp').value.trim(),code=cc.value.trim().toUpperCase();f.remove();
   say(esc(name)+' · '+esc(phone)+(nc.checked||!code?' · sin código':' · '+esc(code)),1);
