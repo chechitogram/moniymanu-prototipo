@@ -421,8 +421,11 @@ function service(){
  opts(['Visitas','Noches en casa','Paseos'],i=>{st.k=['visita','noche','paseo'][i];pet()})}
 function pet(){
  step(3);say('¿Qué mascota es y cuántas son?');
- opts(['1 gato','2 gatos','1 perro','Gato y perro','Otro animal'],i=>{st.pets=[1,2,1,2,1][i];st.dog=i===2||i===3;
-  if(i===4)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');dates()})}
+ opts(['1 gato','2 gatos','Más de 2 gatos','1 perro','2 perros','Más de 2 perros','Gatos y perros','Otro animal'],i=>{
+  st.pets=[1,2,3,1,2,3,2,1][i];st.dog=i>=3&&i<=6;
+  if(i===7)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
+  if(i===2||i===5||i===6){say('¿Cuántos son en total?');opts(['3','4','5','6 o más'],j=>{st.pets=j+3;if(j===3)say('Con 6 o más, te confirmamos si va una cuidadora o las dos antes de cobrarte.');dates()});return}
+  dates()})}
 function dates(){
  step(4);const h=kinds[st.k][1];
  if(!st.date){const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);st.date=new Date(d.getFullYear(),d.getMonth(),d.getDate())}
