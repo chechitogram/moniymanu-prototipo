@@ -399,8 +399,8 @@ function bill(){
  const L=[];const pets=+st.pets||1,ex=pets-1;
  /* mascota adicional: se suma por dentro al valor de cada visita o noche, no se muestra aparte */
  /* máximo 3 mascotas por cuidadora: con más de 3 van dos cuidadoras (cada una cobra su servicio base) */
- const cu=pets>3?2:1,exI=pets-cu;st.cu=cu;
- const uv=cu*P.visita+exI*P.extra,un=cu*P.noche+exI*P.extra,tag=cu>1?' con 2 cuidadoras':'';
+ const cu=Math.ceil(pets/3),exI=pets-cu;st.cu=cu;
+ const uv=cu*P.visita+exI*P.extra,un=cu*P.noche+exI*P.extra,tag=cu>1?` con ${cu} cuidadoras`:'';
  if(st.vis)L.push([`Visitas${tag}: ${st.vis} × ${money(uv)}`,st.vis*uv]);
  if(st.noc)L.push([`Noches en casa${tag}: ${st.noc} × ${money(un)}`,st.noc*un]);
  if(st.pas)L.push([`Horas de paseo: ${st.pas} × ${money(P.paseo)}`,st.pas*P.paseo]);
@@ -431,15 +431,15 @@ function pet(){
   st.pets=[1,2,3,4,1,2,3,4,2,1][i];st.dog=i>=4&&i<=8;
   if(i===9)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
   if(i===3||i===7||i===8){say('¿Cuántos son en total?');
-   const C=i===8?['2','3','4','5','6','Más de 6']:['4','5','6','Más de 6'],base=i===8?2:4;
-   opts(C,j=>{if(C[j]==='Más de 6'){st.pets=6;say('Con más de 6 mascotas la reserva queda como solicitud: la revisamos y te confirmamos antes de cobrarte.')}else{st.pets=base+j;both()}petNames()});return}
+   const base=i===8?2:4,C=Array.from({length:11-base},(_,k)=>String(base+k));
+   opts(C,j=>{st.pets=base+j;if(st.pets>6){needBoth=true;draw();say('Con más de 6 mascotas la reserva queda como solicitud: revisamos cuántas cuidadoras se necesitan y te confirmamos el valor antes de cobrarte.')}else both();petNames()});return}
   petNames()});
  const note=document.createElement('p');note.className='note';note.style.margin='-4px 0 0 4px';note.textContent='Cada cuidadora atiende máximo 3 mascotas. Con más de 3 van las dos.';msgs.append(note);msgs.scrollTop=msgs.scrollHeight}
 function petNames(){
- const n=Math.min(st.pets||1,6);
+ const n=Math.min(st.pets||1,10);
  say(n>1?`¿Cómo se llaman?`:`¿Cómo se llama?`);
  const f=document.createElement('form');f.className='form';
- f.innerHTML=Array.from({length:n},(_,i)=>`<input required data-pn placeholder="${n>1?'Nombre de la mascota '+(i+1):'Nombre de tu mascota'}" autocomplete="off">`).join('')+(st.pets>6?'<p class="note">Escribe los demás nombres en la última casilla, separados por comas.</p>':'')+'<button class="btn go">Seguir</button>';
+ f.innerHTML=Array.from({length:n},(_,i)=>`<input required data-pn placeholder="${n>1?'Nombre de la mascota '+(i+1):'Nombre de tu mascota'}" autocomplete="off">`).join('')+'<button class="btn go">Seguir</button>';
  f.onsubmit=e=>{e.preventDefault();st.petNames=[...f.querySelectorAll('[data-pn]')].map(x=>x.value.trim()).filter(Boolean);f.remove();say(esc(st.petNames.join(', ')),1);
   say(st.petNames.length>1?`¡Qué lindos nombres! Cuidaremos muy bien a ${esc(st.petNames.join(' y ').replace(/ y (?=.* y )/g,', '))}.`:`¡Hola, ${esc(st.petNames[0])}! 🐾`);bill();dates()};
  msgs.append(f);msgs.scrollTop=msgs.scrollHeight;f.querySelector('input').focus({preventScroll:true})}
