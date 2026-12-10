@@ -310,7 +310,7 @@ footer a{color:#fff}
         <li><b>Cancelación:</b> en este mismo chat, con tu código de reserva. Si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
         <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
         <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
-        <li><b>Reserva urgente:</b> +$50.000 y te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Si no hay cuidadora libre, no se cobra.</li>
+        <li><b>Reserva urgente:</b> +$50.000 y te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Primero confirmamos en máximo 15 minutos qué cuidadora va y solo después te cobramos; si ninguna puede, no pagas el adicional.</li>
         <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
       </ul>
     </aside>
@@ -460,6 +460,19 @@ function vac(){
 function finish(){
  step(7);say(`Listo. A la derecha ves tu factura: total ${money(st.tot)} y anticipo de ${money(st.tot/2)}. ¿Reservamos?`);
  opts(['Sí, reservar','Todavía no'],i=>{if(i){say('Perfecto, guardé tu cotización. Te escribo si se llenan las fechas.');return}
+  if(st.urg&&!st.urgOk){urgentCheck();return}
+  reserve()})}
+function urgentCheck(){
+ say('Estamos buscando quién puede ir en menos de 1 hora. <b>Te confirmamos en máximo 15 minutos</b>, y solo entonces te pedimos el pago.');
+ const ask=`⚡ Reserva urgente en ${st.barrio||'barrio sin indicar'}\n${st.name} (${st.phone}) necesita ${st.vis?st.vis+' visitas':st.noc?st.noc+' noches en casa':st.pas+' horas de paseo'} desde hoy, para ${st.pets||1} mascota${(st.pets||1)>1?'s':''}.\n¿Alguien puede ir en menos de 1 hora? Responde SÍ para tomarla. La primera que responda se queda con el servicio.`;
+ const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): el bot les escribe a Moni y a Manu por WhatsApp</b><pre>${esc(ask)}</pre><p class="note" style="margin-top:8px">Simula la respuesta:</p>`;msgs.append(v);
+ const d=document.createElement('div');d.className='opts';d.innerHTML='<button class="chip" data-r="0">Manu responde SÍ</button><button class="chip" data-r="1">Nadie responde en 15 min</button>';
+ d.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;d.remove();
+  if(b.dataset.r==='0'){st.urgOk=true;st.who='Manu';say('¡Buenas noticias! <b>Manu</b> puede ir en menos de 1 hora. Ahora sí, reservemos.');reserve()}
+  else{st.urg=false;bill();say('Lo sentimos, en este momento ninguna cuidadora puede ir en menos de 1 hora, así que <b>no te cobramos el adicional</b>. ¿Quieres programarla como una reserva normal?');
+   opts(['Sí, programarla','No, gracias'],j=>{if(j){say('Entendido. Si cambias de idea, aquí estamos.');return}st.date=null;st.end=null;dates()})}};
+ msgs.append(d);msgs.scrollTop=msgs.scrollHeight}
+function reserve(){
   const code='MM-'+String(Math.floor(1000+Math.random()*9000));st.res={code,ant:st.tot/2,desc:(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`)+' del '+st.date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):'')};const lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
   const fecha='del '+st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):''),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
   const des=st.L.map(l=>`• ${l[0]}: ${l[1]<0?'−'+money(-l[1]):money(l[1])}`).join('\n');
@@ -467,8 +480,8 @@ function finish(){
   const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
   const d=document.createElement('div');d.className='opts';d.innerHTML=`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}">Envía tu comprobante de reserva aquí</a>`;msgs.append(d);
   say('<span class="note">Si en una hora no llega el comprobante, la reserva se libera. Verificamos en máximo 3 horas y te confirmamos quién te cuida, con su foto y teléfono.</span>');
-  const bot=`${st.urg?'⚡ URGENTE: atender en menos de 1 hora\n':''}🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha} para ${st.pets} mascota${st.pets>1?'s':''}${st.cu>1?' (van las 2 cuidadoras)':''}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
-  const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): este mensaje le llega a Moni por WhatsApp desde el bot</b><pre>${esc(bot)}</pre>`;msgs.append(v);msgs.scrollTop=msgs.scrollHeight})}
+  const bot=`${st.urg?'⚡ URGENTE: atender en menos de 1 hora'+(st.who?' · va '+st.who:'')+'\n':''}🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha} para ${st.pets} mascota${st.pets>1?'s':''}${st.cu>1?' (van las 2 cuidadoras)':''}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
+  const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): este mensaje le llega a Moni por WhatsApp desde el bot</b><pre>${esc(bot)}</pre>`;msgs.append(v);msgs.scrollTop=msgs.scrollHeight}
 function openChat(k,date){
  $('#chatsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  if(k&&kinds[k]&&!st.k)st.k=k;if(date){st.date=date;if(st.name){say(`Elegiste el ${date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})}.`,1)}bill()}
@@ -501,7 +514,7 @@ bill();start();
 $('#vet').href=`https://wa.me/${VET_NUM}?text=${encodeURIComponent('Hola, vengo de la página de Moni & Manu y tengo una consulta sobre la salud de mi mascota.')}`;
 $('#urgent').onclick=()=>{if(st.urg)return;st.urg=true;
  say('⚡ Reserva urgente',1);
- say('Activamos la <b>reserva urgente</b>: por $50.000 adicionales te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Confirmamos qué cuidadora va en máximo 15 minutos; si ninguna puede, no se cobra el adicional.');
+ say('Activamos la <b>reserva urgente</b>: por $50.000 adicionales te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Antes de cobrarte confirmamos qué cuidadora va, en máximo 15 minutos; si ninguna puede, no pagas el adicional.');
  say('<span class="note">Si tu mascota está enferma o herida, toca "Hablar con un veterinario".</span>');
  if(!st.name){msgs.querySelectorAll('.opts,.form').forEach(x=>x.remove());lead()}else bill()};
 }
