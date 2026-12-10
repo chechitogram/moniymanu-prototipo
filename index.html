@@ -373,7 +373,7 @@ $('#kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.
 $('#carers').innerHTML=carers.map((c,i)=>`<label class="tog"><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;background:var(${i?'--moni':'--plum'})"></i>Agenda ${c.n}</span><input type="checkbox" id="car${i}" ${c.on?'checked':''}></label>`).join('');
 $('#byc').onchange=draw;
 $('#carers').onchange=e=>{const i=+e.target.id.slice(3);carers[i].on=e.target.checked;draw()};
-const who=d=>carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n);const free=d=>who(d).length>0;
+const who=d=>carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n);let needBoth=false;const free=d=>who(d).length>=(needBoth?2:1);
 function draw(){
  const y=view.getFullYear(),m=view.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
  const min=new Date(Date.now()+kinds[kind][1]*36e5);
@@ -397,12 +397,14 @@ const step=n=>[...$('#flow').children].forEach((li,i)=>{li.className=i<n-1?'done
 function bill(){
  const L=[];const pets=+st.pets||1,ex=pets-1;
  /* mascota adicional: se suma por dentro al valor de cada visita o noche, no se muestra aparte */
- const uv=P.visita+ex*P.extra,un=P.noche+ex*P.extra;
- if(st.vis)L.push([`Visitas: ${st.vis} × ${money(uv)}`,st.vis*uv]);
- if(st.noc)L.push([`Noches en casa: ${st.noc} × ${money(un)}`,st.noc*un]);
+ /* máximo 3 mascotas por cuidadora: con más de 3 van dos cuidadoras (cada una cobra su servicio base) */
+ const cu=pets>3?2:1,exI=pets-cu;st.cu=cu;
+ const uv=cu*P.visita+exI*P.extra,un=cu*P.noche+exI*P.extra,tag=cu>1?' con 2 cuidadoras':'';
+ if(st.vis)L.push([`Visitas${tag}: ${st.vis} × ${money(uv)}`,st.vis*uv]);
+ if(st.noc)L.push([`Noches en casa${tag}: ${st.noc} × ${money(un)}`,st.noc*un]);
  if(st.pas)L.push([`Horas de paseo: ${st.pas} × ${money(P.paseo)}`,st.pas*P.paseo]);
  const base=L.reduce((a,b)=>a+b[1],0);const days=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);let tot=base;
- if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:P[k]+(ex*P.extra);const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción Viaje largo: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción Viaje largo: ${lab} gratis`,-u]);tot=base-u}}
+ if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción Viaje largo: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción Viaje largo: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const dc=Math.round(base*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
  $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end&&(st.vis||st.noc||st.pas)?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):''):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
@@ -424,7 +426,7 @@ function pet(){
  opts(['1 gato','2 gatos','Más de 2 gatos','1 perro','2 perros','Más de 2 perros','Gatos y perros','Otro animal'],i=>{
   st.pets=[1,2,3,1,2,3,2,1][i];st.dog=i>=3&&i<=6;
   if(i===7)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
-  if(i===2||i===5||i===6){say('¿Cuántos son en total?');opts(['3','4','5','6 o más'],j=>{st.pets=j+3;if(j===3)say('Con 6 o más, te confirmamos si va una cuidadora o las dos antes de cobrarte.');dates()});return}
+  if(i===2||i===5||i===6){say('¿Cuántos son en total?');opts(['3','4','5','6','Más de 6'],j=>{st.pets=j+3;if(j===4){st.pets=6;say('Con más de 6 mascotas la reserva queda como solicitud: la revisamos y te confirmamos antes de cobrarte.')}if(st.pets>3){needBoth=true;draw()}if(j===4){}else if(st.pets>3)say('Cada cuidadora atiende máximo 3 mascotas, así que para tu hogar van <b>Moni y Manu juntas</b>. Por eso solo te mostramos los días en que las dos están libres, y la factura ya incluye a las dos.');dates()});return}
   dates()})}
 function dates(){
  step(4);const h=kinds[st.k][1];
@@ -462,7 +464,7 @@ function finish(){
   const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
   const d=document.createElement('div');d.className='opts';d.innerHTML=`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}">Envía tu comprobante de reserva aquí</a>`;msgs.append(d);
   say('<span class="note">Si en una hora no llega el comprobante, la reserva se libera. Verificamos en máximo 3 horas y te confirmamos quién te cuida, con su foto y teléfono.</span>');
-  const bot=`🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
+  const bot=`🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha} para ${st.pets} mascota${st.pets>1?'s':''}${st.cu>1?' (van las 2 cuidadoras)':''}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
   const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): este mensaje le llega a Moni por WhatsApp desde el bot</b><pre>${esc(bot)}</pre>`;msgs.append(v);msgs.scrollTop=msgs.scrollHeight})}
 function openChat(k,date){
  $('#chatsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
