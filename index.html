@@ -408,7 +408,7 @@ function bill(){
  if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción Viaje largo: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción Viaje largo: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const dc=Math.round(base*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
- $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end&&(st.vis||st.noc||st.pas)?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):''):'Se arma mientras conversas'}</p>`+
+ $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end&&(st.vis||st.noc||st.pas)?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):''):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
  `<div class="row sub"><span>Lo que recibe la cuidadora</span><span>${money(tot*(1-PLAT))}</span></div><div class="row sub"><span>Tarifa de plataforma y desplazamiento (15%)</span><span>${money(tot*PLAT)}</span></div><div class="row sub"><span>IVA</span><span>No aplica</span></div>`+
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, comprobante por WhatsApp en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
@@ -432,9 +432,17 @@ function pet(){
   if(i===9)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
   if(i===3||i===7||i===8){say('¿Cuántos son en total?');
    const C=i===8?['2','3','4','5','6','Más de 6']:['4','5','6','Más de 6'],base=i===8?2:4;
-   opts(C,j=>{if(C[j]==='Más de 6'){st.pets=6;say('Con más de 6 mascotas la reserva queda como solicitud: la revisamos y te confirmamos antes de cobrarte.')}else{st.pets=base+j;both()}dates()});return}
-  dates()});
+   opts(C,j=>{if(C[j]==='Más de 6'){st.pets=6;say('Con más de 6 mascotas la reserva queda como solicitud: la revisamos y te confirmamos antes de cobrarte.')}else{st.pets=base+j;both()}petNames()});return}
+  petNames()});
  const note=document.createElement('p');note.className='note';note.style.margin='-4px 0 0 4px';note.textContent='Cada cuidadora atiende máximo 3 mascotas. Con más de 3 van las dos.';msgs.append(note);msgs.scrollTop=msgs.scrollHeight}
+function petNames(){
+ const n=Math.min(st.pets||1,6);
+ say(n>1?`¿Cómo se llaman?`:`¿Cómo se llama?`);
+ const f=document.createElement('form');f.className='form';
+ f.innerHTML=Array.from({length:n},(_,i)=>`<input required data-pn placeholder="${n>1?'Nombre de la mascota '+(i+1):'Nombre de tu mascota'}" autocomplete="off">`).join('')+(st.pets>6?'<p class="note">Escribe los demás nombres en la última casilla, separados por comas.</p>':'')+'<button class="btn go">Seguir</button>';
+ f.onsubmit=e=>{e.preventDefault();st.petNames=[...f.querySelectorAll('[data-pn]')].map(x=>x.value.trim()).filter(Boolean);f.remove();say(esc(st.petNames.join(', ')),1);
+  say(st.petNames.length>1?`¡Qué lindos nombres! Cuidaremos muy bien a ${esc(st.petNames.join(' y ').replace(/ y (?=.* y )/g,', '))}.`:`¡Hola, ${esc(st.petNames[0])}! 🐾`);bill();dates()};
+ msgs.append(f);msgs.scrollTop=msgs.scrollHeight;f.querySelector('input').focus({preventScroll:true})}
 function dates(){
  step(4);const h=st.urg?0:kinds[st.k][1];
  const minD=(()=>{const n=new Date();if(st.urg)return new Date(n.getFullYear(),n.getMonth(),n.getDate());const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
@@ -485,7 +493,7 @@ function reserve(){
   const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
   const d=document.createElement('div');d.className='opts';d.innerHTML=`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}">Envía tu comprobante de reserva aquí</a>`;msgs.append(d);
   say('<span class="note">Si en una hora no llega el comprobante, la reserva se libera. Verificamos en máximo 3 horas y te confirmamos quién te cuida, con su foto y teléfono.</span>');
-  const bot=`${st.urg?'⚡ URGENTE: atender en menos de 1 hora'+(st.who?' · va '+st.who:'')+'\n':''}🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha} para ${st.pets} mascota${st.pets>1?'s':''}${st.cu>1?' (van las 2 cuidadoras)':''}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
+  const bot=`${st.urg?'⚡ URGENTE: atender en menos de 1 hora'+(st.who?' · va '+st.who:'')+'\n':''}🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha} para ${st.pets} mascota${st.pets>1?'s':''}${st.petNames&&st.petNames.length?' ('+st.petNames.join(', ')+')':''}${st.cu>1?' (van las 2 cuidadoras)':''}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
   const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): este mensaje le llega a Moni por WhatsApp desde el bot</b><pre>${esc(bot)}</pre>`;msgs.append(v);msgs.scrollTop=msgs.scrollHeight}
 function openChat(k,date){
  $('#chatsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -519,7 +527,7 @@ bill();start();
 $('#vet').href=`https://wa.me/${VET_NUM}?text=${encodeURIComponent('Hola, vengo de la página de Moni & Manu y tengo una consulta sobre la salud de mi mascota.')}`;
 $('#urgent').onclick=()=>{
  /* la reserva urgente se maneja solo por WhatsApp: el cliente no tiene que esperar en la página */
- const det=[st.name&&`Soy ${st.name}`,st.k&&`Servicio: ${kinds[st.k][0].toLowerCase()}`,st.pets&&`Mascotas: ${st.pets}`,st.barrio&&`Barrio: ${st.barrio}`].filter(Boolean).join('. ');
+ const det=[st.name&&`Soy ${st.name}`,st.k&&`Servicio: ${kinds[st.k][0].toLowerCase()}`,st.pets&&`Mascotas: ${st.pets}${st.petNames&&st.petNames.length?' ('+st.petNames.join(', ')+')':''}`,st.barrio&&`Barrio: ${st.barrio}`].filter(Boolean).join('. ');
  const txt=`⚡ Hola, necesito una RESERVA URGENTE (atención en menos de 1 hora, +$50.000).${det?' '+det+'.':''} ¿Quién puede venir?`;
  window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
  say('⚡ Reserva urgente',1);
