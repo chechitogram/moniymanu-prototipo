@@ -402,9 +402,9 @@ function bill(){
  if(st.noc)L.push([`Noches en casa: ${st.noc} × ${money(un)}`,st.noc*un]);
  if(st.pas)L.push([`Horas de paseo: ${st.pas} × ${money(P.paseo)}`,st.pas*P.paseo]);
  const base=L.reduce((a,b)=>a+b[1],0);const days=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);let tot=base;
- if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:P[k]+(ex*P.extra);L.push([`Promoción Viaje largo: ${k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo'} de regalo (vale ${money(u)})`,0])}
+ if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:P[k]+(ex*P.extra);const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción Viaje largo: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción Viaje largo: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const dc=Math.round(base*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
- $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):'Se arma mientras conversas'}</p>`+
+ $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end&&(st.vis||st.noc||st.pas)?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):''):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
  `<div class="row sub"><span>Lo que recibe la cuidadora</span><span>${money(tot*(1-PLAT))}</span></div><div class="row sub"><span>Tarifa de plataforma y desplazamiento (15%)</span><span>${money(tot*PLAT)}</span></div><div class="row sub"><span>IVA</span><span>No aplica</span></div>`+
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, comprobante por WhatsApp en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
@@ -428,11 +428,24 @@ function pet(){
   dates()})}
 function dates(){
  step(4);const h=kinds[st.k][1];
- if(!st.date){const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);st.date=new Date(d.getFullYear(),d.getMonth(),d.getDate())}
- say(`Te propongo empezar el ${st.date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})} (mínimo ${h} horas de anticipación). ¿Cuántos días te vas?`);
- opts(['3 días','5 días (10% menos)','7 días (+1 gratis)'],i=>{const n=[3,5,7][i];st.vis=st.noc=st.pas=0;
-  if(st.k==='visita')st.vis=n;if(st.k==='noche')st.noc=n;if(st.k==='paseo')st.pas=n;bill();
-  if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()})}
+ const minD=(()=>{const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
+ if(!st.date)st.date=minD;
+ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,fmt=d=>d.toLocaleDateString('es-CO',{day:'numeric',month:'long'});
+ const set=(n)=>{st.vis=st.noc=st.pas=0;if(st.k==='visita')st.vis=n;if(st.k==='noche')st.noc=n;if(st.k==='paseo')st.pas=n;bill();
+  if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()};
+ say(`Te propongo empezar el ${fmt(st.date)} (mínimo ${h} horas de anticipación). ¿Cuántos días te vas? También puedes elegir tus fechas.`);
+ opts(['3 días','5 días (10% menos)','7 días (+1 gratis)','Elegir mis fechas'],i=>{
+  if(i<3){const n=[3,5,7][i];st.end=new Date(st.date);st.end.setDate(st.end.getDate()+(st.k==='noche'?n:n-1));set(n);return}
+  const f=document.createElement('form');f.className='form';
+  f.innerHTML=`<label style="flex-direction:column">Fecha de inicio<input type="date" id="d1" required min="${iso(minD)}" value="${iso(st.date<minD?minD:st.date)}" style="width:100%;height:auto"></label><label style="flex-direction:column">Fecha final<input type="date" id="d2" required min="${iso(st.date<minD?minD:st.date)}" style="width:100%;height:auto"></label><p class="note" id="dn">${st.k==='noche'?'Cuenta las noches entre las dos fechas.':'Cuenta todos los días, incluidos el primero y el último.'}</p><button class="btn go">Usar estas fechas</button>`;
+  const d1=f.querySelector('#d1'),d2=f.querySelector('#d2'),dn=f.querySelector('#dn');
+  const parse=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+  const cnt=()=>{if(!d1.value||!d2.value)return 0;const x=Math.round((parse(d2.value)-parse(d1.value))/864e5);return st.k==='noche'?x:x+1};
+  d1.onchange=()=>{d2.min=d1.value;if(d2.value&&d2.value<d1.value)d2.value=d1.value;upd()};
+  const upd=()=>{const n=cnt();if(n>0)dn.textContent=`${n} ${st.k==='noche'?(n>1?'noches':'noche'):(n>1?'días':'día')}${n>=7?' · el 8º va gratis':n>=5?' · 10% menos':''}`};d2.onchange=upd;
+  f.onsubmit=e=>{e.preventDefault();const n=cnt();if(n<1){dn.textContent=st.k==='noche'?'La fecha final debe ser al menos un día después.':'Revisa las fechas.';return}
+   st.date=parse(d1.value);st.end=parse(d2.value);f.remove();say(`Del ${fmt(st.date)} al ${fmt(st.end)}`,1);say(`Perfecto: ${n} ${st.k==='noche'?'noches':'días'}.`);set(n)};
+  msgs.append(f);msgs.scrollTop=msgs.scrollHeight})}
 function zone(){
  step(5);say('¿En qué barrio vives?');
  opts(['Verbenal','San Antonio','Tibabita','Lijacá','Balmoral Norte','La Uribe','Otro barrio'],i=>{st.barrio=['Verbenal','San Antonio','Tibabita','Lijacá','Balmoral Norte','La Uribe','otro barrio (revisar)'][i];if(i===6){say('Puede que estés fuera de la zona. Sigamos y, antes de cobrarte, revisamos tu dirección y te confirmamos.')}vac()})}
@@ -443,13 +456,13 @@ function finish(){
  step(7);say(`Listo. A la derecha ves tu factura: total ${money(st.tot)} y anticipo de ${money(st.tot/2)}. ¿Reservamos?`);
  opts(['Sí, reservar','Todavía no'],i=>{if(i){say('Perfecto, guardé tu cotización. Te escribo si se llenan las fechas.');return}
   const code='MM-'+String(Math.floor(1000+Math.random()*9000)),lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
-  const fecha=st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
+  const fecha='del '+st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):''),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
   const des=st.L.map(l=>`• ${l[0]}: ${l[1]<0?'−'+money(-l[1]):money(l[1])}`).join('\n');
   say(`¡Reservado por 1 hora! Tu código es <b>${code}</b>. Envía ${money(st.tot/2)} al Nequi de Moni & Manu y luego toca el botón para mandarnos el comprobante por WhatsApp antes de las ${hh}.`);
-  const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} desde el ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
+  const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
   const d=document.createElement('div');d.className='opts';d.innerHTML=`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}">Envía tu comprobante de reserva aquí</a>`;msgs.append(d);
   say('<span class="note">Si en una hora no llega el comprobante, la reserva se libera. Verificamos en máximo 3 horas y te confirmamos quién te cuida, con su foto y teléfono.</span>');
-  const bot=`🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} desde el ${fecha}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
+  const bot=`🐾 Nueva reserva ${code}\n${st.name} (${st.phone}) está reservando ${serv} ${fecha}, en ${st.barrio||'barrio sin indicar'}.\n\nDesglose:\n${des}\nTotal: ${money(st.tot)}\nAnticipo (50%): ${money(st.tot/2)}\n\nEn el plazo de una hora (antes de las ${hh}) debe enviarte el comprobante por ${money(st.tot/2)}. Responde SÍ si ya lo recibiste. Si no, verifica; quedo atento a tu respuesta afirmativa para agendar.`;
   const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): este mensaje le llega a Moni por WhatsApp desde el bot</b><pre>${esc(bot)}</pre>`;msgs.append(v);msgs.scrollTop=msgs.scrollHeight})}
 function openChat(k,date){
  $('#chatsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
