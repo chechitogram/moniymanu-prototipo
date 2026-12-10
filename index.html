@@ -163,7 +163,7 @@ footer a{color:#fff}
 <div class="demo">Prototipo de prueba: precios, reseñas y agenda son de ejemplo</div>
 <header><div class="bar">
   <a class="brand" href="#inicio"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg><span><b>Moni & Manu</b><small>Cuidado en Casa</small></span></a>
-  <nav><a href="#servicios">Servicios</a><a href="#promos">Promociones</a><a href="#chatsec">Habla con Moni & Manu</a><a href="#disponibilidad">Disponibilidad</a><a href="#equipo">Quiénes</a><a href="#preguntas">Preguntas</a></nav>
+  <nav><a href="#servicios">Servicios</a><a href="#promos">Promociones</a><a href="#disponibilidad">Agenda</a><a href="#chatsec">Habla con Moni & Manu</a><a href="#equipo">Quiénes</a><a href="#preguntas">Preguntas</a></nav>
   <a class="btn go" href="#disponibilidad">Reservar</a>
 </div></header>
 
@@ -197,7 +197,23 @@ footer a{color:#fff}
   </div>
 </div></section>
 
-<section class="band" id="chatsec"><div class="wrap">
+<section class="band" id="disponibilidad"><div class="wrap">
+  <h2>Agenda</h2>
+  <p class="lead" style="margin-bottom:18px">Elige el servicio y toca un día libre para empezar tu reserva.</p>
+  <div class="cal">
+    <div class="month" id="month">
+      <div class="mh"><button id="pm" aria-label="Mes anterior">‹</button><b id="mt"></b><button id="nm" aria-label="Mes siguiente">›</button></div>
+      <div class="grid7" id="cg"></div>
+      <div class="legend cli"><span><i style="background:var(--plum2)"></i>Disponible</span><span><i style="background:var(--line)"></i>Lleno o sin la anticipación mínima</span></div><div class="legend int"><span><i style="background:var(--plum)"></i>Libre Manu</span><span><i style="background:var(--moni)"></i>Libre Moni</span><span><i style="background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%)"></i>Libres las dos</span></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>¿Qué necesitas?</b><div class="seg" id="kind"></div><p class="note" id="rule" style="margin-top:10px"></p></div>
+      <div class="box admin"><b>Vista interna (solo demo)</b><p class="note">El cliente no ve esto. Prende o apaga la agenda de cada una. Un día sale libre si al menos una agenda prendida tiene espacio.</p><div id="carers"></div><label class="tog" style="border-top:1px solid var(--line);margin-top:6px">Ver días por cuidadora<input type="checkbox" id="byc" checked></label></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="chatsec" style="background:var(--plum2)"><div class="wrap">
   <h2>Habla con Moni & Manu</h2>
   <p class="lead">Un solo chat con las dos. Nuestra asistente te responde al instante, a cualquier hora, y te arma la factura mientras conversan. Moni y Manu ven la conversación y entran en persona cuando hace falta.</p>
   <ol class="flow" id="flow"><li>Tus datos</li><li>Servicio</li><li>Mascota</li><li>Fechas</li><li>Barrio</li><li>Vacunas</li><li>Factura y pago</li></ol>
@@ -226,33 +242,18 @@ footer a{color:#fff}
   </div>
 </div></section>
 
-<section class="band" id="servicios" style="background:var(--plum2)"><div class="wrap">
+<section class="band" id="servicios"><div class="wrap">
   <h2>Servicios</h2>
   <p class="lead" style="margin-bottom:18px">Cada hogar es distinto, así que cotizamos contigo según tus fechas y tus mascotas.</p>
   <div class="svc" id="svc"></div>
 </div></section>
 
-<section class="band" id="promos"><div class="wrap">
+<section class="band" id="promos" style="background:var(--plum2)"><div class="wrap">
   <h2>Promociones</h2>
   <p class="lead">Todas premian las reservas largas, para que tu gato tenga compañía todo tu viaje. Aplican a visitas, noches o paseos en días seguidos. No se suman entre sí: aplicamos la que más te conviene.</p>
   <div class="promos" id="plist"></div>
 </div></section>
 
-<section class="band" id="disponibilidad"><div class="wrap">
-  <h2>Disponibilidad</h2>
-  <p class="lead" style="margin-bottom:18px">Elige el servicio y toca un día libre para empezar tu reserva.</p>
-  <div class="cal">
-    <div class="month" id="month">
-      <div class="mh"><button id="pm" aria-label="Mes anterior">‹</button><b id="mt"></b><button id="nm" aria-label="Mes siguiente">›</button></div>
-      <div class="grid7" id="cg"></div>
-      <div class="legend cli"><span><i style="background:var(--plum2)"></i>Disponible</span><span><i style="background:var(--line)"></i>Lleno o sin la anticipación mínima</span></div><div class="legend int"><span><i style="background:var(--plum)"></i>Libre Manu</span><span><i style="background:var(--moni)"></i>Libre Moni</span><span><i style="background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%)"></i>Libres las dos</span></div>
-    </div>
-    <div class="side">
-      <div class="box"><b>¿Qué necesitas?</b><div class="seg" id="kind"></div><p class="note" id="rule" style="margin-top:10px"></p></div>
-      <div class="box admin"><b>Vista interna (solo demo)</b><p class="note">El cliente no ve esto. Un día sale libre si al menos una cuidadora activa tiene espacio.</p><div id="carers"></div><label class="tog" style="border-top:1px solid var(--line);margin-top:6px">Ver días por cuidadora<input type="checkbox" id="byc" checked></label></div>
-    </div>
-  </div>
-</div></section>
 
 <section class="band" id="equipo" style="background:var(--plum2)"><div class="wrap">
   <h2>Quiénes te cuidan</h2>
@@ -364,7 +365,7 @@ let kind='visita',view=new Date(),sel=null;view.setDate(1);
 const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31]}];
 $('#kind').innerHTML=Object.entries(kinds).map(([k,v])=>`<button class="chip${k===kind?' on':''}" data-k="${k}">${v[0]}</button>`).join('');
 $('#kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;for(const c of $('#kind').children)c.classList.toggle('on',c===b);draw()};
-$('#carers').innerHTML=carers.map((c,i)=>`<label class="tog"><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;background:var(${i?'--moni':'--plum'})"></i>${c.n} activa</span><input type="checkbox" id="car${i}" ${c.on?'checked':''}></label>`).join('');
+$('#carers').innerHTML=carers.map((c,i)=>`<label class="tog"><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;background:var(${i?'--moni':'--plum'})"></i>Agenda ${c.n}</span><input type="checkbox" id="car${i}" ${c.on?'checked':''}></label>`).join('');
 $('#byc').onchange=draw;
 $('#carers').onchange=e=>{const i=+e.target.id.slice(3);carers[i].on=e.target.checked;draw()};
 const who=d=>carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n);const free=d=>who(d).length>0;
