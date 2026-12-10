@@ -425,11 +425,16 @@ function service(){
  opts(['Visitas','Noches en casa','Paseos'],i=>{st.k=['visita','noche','paseo'][i];pet()})}
 function pet(){
  step(3);say('¿Qué mascota es y cuántas son?');
- opts(['1 gato','2 gatos','Más de 2 gatos','1 perro','2 perros','Más de 2 perros','Gatos y perros','Otro animal'],i=>{
-  st.pets=[1,2,3,1,2,3,2,1][i];st.dog=i>=3&&i<=6;
-  if(i===7)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
-  if(i===2||i===5||i===6){say('¿Cuántos son en total?');opts(['3','4','5','6','Más de 6'],j=>{st.pets=j+3;if(j===4){st.pets=6;say('Con más de 6 mascotas la reserva queda como solicitud: la revisamos y te confirmamos antes de cobrarte.')}if(st.pets>3){needBoth=true;draw()}if(j===4){}else if(st.pets>3)say('Cada cuidadora atiende máximo 3 mascotas, así que para tu hogar van <b>Moni y Manu juntas</b>. Por eso solo te mostramos los días en que las dos están libres, y la factura ya incluye a las dos.');dates()});return}
-  dates()})}
+ const L=['1 gato','2 gatos','3 gatos','Más de 3 gatos','1 perro','2 perros','3 perros','Más de 3 perros','Gatos y perros','Otro animal'];
+ const both=()=>{if(st.pets>3){needBoth=true;draw();say('Como son más de 3, van <b>Moni y Manu juntas</b>. Solo te mostramos los días en que las dos están libres, y la factura ya incluye a las dos.')}};
+ opts(L,i=>{
+  st.pets=[1,2,3,4,1,2,3,4,2,1][i];st.dog=i>=4&&i<=8;
+  if(i===9)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
+  if(i===3||i===7||i===8){say('¿Cuántos son en total?');
+   const C=i===8?['2','3','4','5','6','Más de 6']:['4','5','6','Más de 6'],base=i===8?2:4;
+   opts(C,j=>{if(C[j]==='Más de 6'){st.pets=6;say('Con más de 6 mascotas la reserva queda como solicitud: la revisamos y te confirmamos antes de cobrarte.')}else{st.pets=base+j;both()}dates()});return}
+  dates()});
+ const note=document.createElement('p');note.className='note';note.style.margin='-4px 0 0 4px';note.textContent='Cada cuidadora atiende máximo 3 mascotas. Con más de 3 van las dos.';msgs.append(note);msgs.scrollTop=msgs.scrollHeight}
 function dates(){
  step(4);const h=st.urg?0:kinds[st.k][1];
  const minD=(()=>{const n=new Date();if(st.urg)return new Date(n.getFullYear(),n.getMonth(),n.getDate());const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
