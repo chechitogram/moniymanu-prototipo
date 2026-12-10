@@ -421,7 +421,7 @@ function bill(){
  if(st.noc)L.push([`Noches en casa${tag}: ${st.noc} × ${money(un)}`,st.noc*un]);
  if(st.pas)L.push([`Horas de paseo: ${st.pas} × ${money(P.paseo)}`,st.pas*P.paseo]);
  const base=L.reduce((a,b)=>a+b[1],0);const tdays=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);const days=st.streak||tdays;let tot=base;/* promos solo por días seguidos */
- if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción Viaje largo: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción Viaje largo: ${lab} gratis`,-u]);tot=base-u}}
+ if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const u5=st.vis?uv:st.noc?un:P.paseo;const dc=Math.round((days<tdays?days*u5:base)*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
  $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt():st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
@@ -435,7 +435,7 @@ function lead(){
  f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name"><input id="lp" required type="tel" placeholder="Celular" autocomplete="tel"><input id="le" required type="email" placeholder="Correo" autocomplete="email"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
  f.onsubmit=e=>{e.preventDefault();st.name=$('#ln').value.trim();st.phone=$('#lp').value.trim();f.remove();say(esc(st.name),1);bill();service()};msgs.append(f)}
 function service(){
- if(st.k){return pet()}
+ if(st.k){if(st.promo)say(`Mucho gusto, ${esc(st.name)}.`);return pet()}
  step(2);
  say(`Mucho gusto, ${esc(st.name)}.${st.combo?' Vienes por la promoción '+esc(st.combo)+'; la aplico sola si tus fechas cumplen.':''} ¿Qué necesitas?`);
  opts(['Visitas','Noches en casa','Paseos'],i=>{st.k=['visita','noche','paseo'][i];pet()})}
@@ -457,8 +457,54 @@ function petNames(){
  const f=document.createElement('form');f.className='form';
  f.innerHTML=Array.from({length:n},(_,i)=>`<input required data-pn placeholder="${n>1?'Nombre de la mascota '+(i+1):'Nombre de tu mascota'}" autocomplete="off">`).join('')+'<button class="btn go">Seguir</button>';
  f.onsubmit=e=>{e.preventDefault();st.petNames=[...f.querySelectorAll('[data-pn]')].map(x=>x.value.trim()).filter(Boolean);f.remove();say(esc(st.petNames.join(', ')),1);
-  say(st.petNames.length>1?`¡Qué lindos nombres! Cuidaremos muy bien a ${esc(st.petNames.join(' y ').replace(/ y (?=.* y )/g,', '))}.`:`¡Hola, ${esc(st.petNames[0])}! 🐾`);bill();dates()};
+  say(st.petNames.length>1?`¡Qué lindos nombres! Cuidaremos muy bien a ${esc(st.petNames.join(' y ').replace(/ y (?=.* y )/g,', '))}.`:`¡Hola, ${esc(st.petNames[0])}! 🐾`);bill();st.promo&&st.days?promoAfterPets():dates()};
  msgs.append(f);msgs.scrollTop=msgs.scrollHeight;f.querySelector('input').focus({preventScroll:true})}
+/* Calendario táctil dentro del chat. range=1: solo días seguidos (primer toque = inicio, segundo = fin). minN: mínimo de días. */
+function calPick(minD,range,minN,done){
+ const noche=st.k==='noche',un1=noche?['noche','noches']:['día','días'],sel=new Map();let a=null,b=null,warn='';
+ const f=document.createElement('div');f.className='pick';let vm=new Date(minD.getFullYear(),minD.getMonth(),1);
+ const maxM=new Date(minD.getFullYear(),minD.getMonth()+3,1),ok=dt=>dt>=minD&&free(dt);
+ const sorted=()=>[...sel.values()].sort((x,y)=>x-y);
+ const fillRange=()=>{sel.clear();if(!a)return;const e=b||a;for(let d=new Date(a);d<=e;d.setDate(d.getDate()+1))sel.set(isoK(d),new Date(d))};
+ const hint=()=>{const ds=sorted(),n=ds.length,r=runOf(ds);
+  if(warn)return warn;
+  if(!n)return range?`Toca el día de inicio y luego el día final.${minN>1?' Mínimo '+minN+' '+un1[1]+' seguidos.':''}`:(noche?'Toca cada noche que necesitas. Pueden ser noches sueltas.':'Toca cada día que necesitas. Pueden ser días sueltos.');
+  if(range&&!b)return `Inicio: ${a.toLocaleDateString('es-CO',{day:'numeric',month:'long'})}. Ahora toca el día final.`;
+  if(n<minN)return `<b>${n} ${n>1?un1[1]:un1[0]}</b> · esta promoción pide mínimo ${minN} seguidos`;
+  return `<b>${n} ${n>1?un1[1]:un1[0]}</b>${r>=7?' · '+(r>=8?'el 8º seguido va gratis':'con '+r+' seguidos te regalamos el 8º'):r>=5?' · 10% menos por '+r+' seguidos':n>=5?' · las promociones aplican a días seguidos':''}`};
+ const ready=()=>sel.size>=Math.max(1,minN)&&(!range||b||minN<=1);
+ const paint=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+  let h=`<div class="ph"><button type="button" data-nav="-1" ${vm<=new Date(minD.getFullYear(),minD.getMonth(),1)?'disabled':''} aria-label="Mes anterior">‹</button><span>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</span><button type="button" data-nav="1" ${vm>=maxM?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="pg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`+'<span></span>'.repeat(first);
+  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),o=ok(dt);h+=`<button type="button" class="day ${o?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${o?'':'disabled'}>${d}</button>`}
+  f.innerHTML=h+`</div><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
+ f.onclick=e=>{const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){vm=new Date(vm.getFullYear(),vm.getMonth()+ +nv.dataset.nav,1);paint();return}
+  const dy=e.target.closest('.day');if(dy&&!dy.disabled){const k=+dy.dataset.k,dt=new Date(vm.getFullYear(),vm.getMonth(),+dy.dataset.d);warn='';
+   if(!range){if(sel.has(k))sel.delete(k);else sel.set(k,dt)}
+   else{if(!a||b||dt<a){a=dt;b=null}else if(isoK(dt)===isoK(a)){a=null}else{let gap=false;for(let d=new Date(a);d<=dt;d.setDate(d.getDate()+1))if(!ok(d))gap=true;
+     if(gap){warn='Hay días ocupados en medio. Elige otro rango para que los días sean seguidos.';a=dt;b=null}else b=dt}
+    fillRange()}
+   paint();return}
+  if(e.target.closest('[data-ok]')&&ready()){const ds=sorted(),n=ds.length;st.days=ds;st.streak=runOf(ds);st.date=ds[0];st.end=new Date(ds[n-1]);if(noche&&st.streak===n)st.end.setDate(st.end.getDate()+1);
+   f.remove();say(whenTxt(),1);done(n)}};
+ paint();msgs.append(f);msgs.scrollTop=msgs.scrollHeight}
+const minDate=()=>{const n=new Date();if(st.urg)return new Date(n.getFullYear(),n.getMonth(),n.getDate());const d=new Date(Date.now()+kinds[st.k][1]*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const setCount=n=>{st.vis=st.noc=st.pas=0;if(st.k==='visita')st.vis=n;if(st.k==='noche')st.noc=n;if(st.k==='paseo')st.pas=n;bill()};
+/* Flujo de promoción: confirmar → servicio → días seguidos → datos del cliente → mascotas → barrio → vacunas → anticipo */
+function promoFlow(t){
+ msgs.innerHTML='';for(const k in st)delete st[k];needBoth=false;draw();bill();st.promo=t;
+ const P1=promos.find(p=>p.t===t)||{};const minN=t==='Semana tranquila'?5:7;
+ say(`¡Hola! Somos Moni y Manu. ¿Quieres cotizar la promoción <b>${esc(t)}</b>? ${esc(P1.d||'')}`);
+ opts(['Sí, cotizar esta promoción','No, ver otras opciones'],i=>{
+  if(i){st.promo=null;start();return}
+  const go=()=>{step(4);say(`Toca en el calendario el día de inicio y el día final. Para esta promoción los días van seguidos, mínimo ${minN} ${st.k==='noche'?'noches':'días'}.`);
+   calPick(minDate(),1,minN,n=>{setCount(n);say(`¡Listo! ${n} ${st.k==='noche'?'noches':'días'} seguidos${n>=8?': el 8º va gratis':n===7?': te regalamos el 8º':n>=5?': 10% menos':''}. Ahora, para separarte esas fechas, necesito unos datos.`);lead()})};
+  if(t==='Noches tranquilas'){st.k='noche';go();return}
+  step(2);say('¿Qué servicio necesitas?');opts(['Visitas','Noches en casa','Paseos'],j=>{st.k=['visita','noche','paseo'][j];go()})})}
+function promoAfterPets(){
+ if(needBoth&&st.days&&st.days.some(d=>!free(d))){say('Con más de 3 mascotas van las dos cuidadoras, y en algunos de esos días no estamos las dos libres. Elige de nuevo tus días seguidos, por favor.');
+  const minN=st.promo==='Semana tranquila'?5:7;calPick(minDate(),1,minN,n=>{setCount(n);promoAfterPets()});return}
+ bill();
+ if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()}
 function dates(){
  step(4);const h=st.urg?0:kinds[st.k][1];
  const minD=(()=>{const n=new Date();if(st.urg)return new Date(n.getFullYear(),n.getMonth(),n.getDate());const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
@@ -470,21 +516,7 @@ function dates(){
  say(st.urg?`Con la reserva urgente empezamos <b>hoy mismo</b>, en menos de 1 hora. ¿Por cuántos días? También puedes tocar en el calendario los días exactos.`:`Te propongo empezar el ${fmt(st.date)} (mínimo ${h} horas de anticipación). ¿Cuántos días te vas? También puedes tocar en el calendario los días exactos, aunque no sean seguidos.`);
  opts(['3 días','5 días (10% menos)','7 días (+1 gratis)','📅 Elegir mis días'],i=>{
   if(i<3){const n=[3,5,7][i];st.days=null;st.streak=0;st.end=new Date(st.date);st.end.setDate(st.end.getDate()+(st.k==='noche'?n:n-1));set(n);return}
-  const noche=st.k==='noche',un1=noche?['noche','noches']:['día','días'],sel=new Map();
-  const f=document.createElement('div');f.className='pick';let vm=new Date(minD.getFullYear(),minD.getMonth(),1);
-  const maxM=new Date(minD.getFullYear(),minD.getMonth()+3,1);
-  const sorted=()=>[...sel.values()].sort((x,y)=>x-y);
-  const hint=()=>{const ds=sorted(),n=ds.length,r=runOf(ds);if(!n)return noche?'Toca cada noche que necesitas. Pueden ser noches sueltas.':'Toca cada día que necesitas. Pueden ser días sueltos.';
-   return `<b>${n} ${n>1?un1[1]:un1[0]}</b>${r>=7?' · '+(r>=8?'el 8º seguido va gratis':'con '+r+' seguidos te regalamos el 8º'):r>=5?' · 10% menos por '+r+' seguidos':n>=5?' · las promociones aplican a días seguidos':''}`};
-  const paint=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
-   let h=`<div class="ph"><button type="button" data-nav="-1" ${vm<=new Date(minD.getFullYear(),minD.getMonth(),1)?'disabled':''} aria-label="Mes anterior">‹</button><span>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</span><button type="button" data-nav="1" ${vm>=maxM?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="pg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`+'<span></span>'.repeat(first);
-   for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),ok=dt>=minD&&free(dt);h+=`<button type="button" class="day ${ok?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${ok?'':'disabled'}>${d}</button>`}
-   f.innerHTML=h+`</div><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${sel.size?'':'disabled'}>Usar estos ${noche?'noches':'días'}</button>`.replace('estos noches','estas noches')};
-  f.onclick=e=>{const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){vm=new Date(vm.getFullYear(),vm.getMonth()+ +nv.dataset.nav,1);paint();return}
-   const dy=e.target.closest('.day');if(dy&&!dy.disabled){const k=+dy.dataset.k;if(sel.has(k))sel.delete(k);else sel.set(k,new Date(vm.getFullYear(),vm.getMonth(),+dy.dataset.d));paint();return}
-   if(e.target.closest('[data-ok]')&&sel.size){const ds=sorted(),n=ds.length;st.days=ds;st.streak=runOf(ds);st.date=ds[0];st.end=new Date(ds[n-1]);if(noche&&st.streak===n)st.end.setDate(st.end.getDate()+1);
-    f.remove();say(whenTxt(),1);say(`Perfecto: ${n} ${n>1?un1[1]:un1[0]}${st.streak<n?' (no todos seguidos, sin problema)':''}.`);set(n)}};
-  paint();
+  calPick(minD,0,1,n=>{say(`Perfecto: ${n} ${st.k==='noche'?(n>1?'noches':'noche'):(n>1?'días':'día')}${st.streak<n?' (no todos seguidos, sin problema)':''}.`);set(n)});
   msgs.append(f);msgs.scrollTop=msgs.scrollHeight})}
 function zone(){
  step(5);say('¿En qué barrio vives?');
@@ -522,7 +554,7 @@ function openChat(k,date){
  if(k&&kinds[k]&&!st.k)st.k=k;if(date){st.date=date;if(st.name){say(`Elegiste el ${date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})}.`,1)}bill()}
  setTimeout(()=>{const i=msgs.querySelector('input');if(i)i.focus({preventScroll:true})},500)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;const v=b.dataset.chat;
- if(v&&!kinds[v]){if(st.name)say('Me interesa: '+esc(v),1);else st.combo=v;openChat()}else openChat(v)});
+ if(v&&!kinds[v]){openChat();if(promos.some(p=>p.t===v))promoFlow(v);else{if(st.name)say('Me interesa: '+esc(v),1);else st.combo=v}}else openChat(v)});
 function start(){
  say('¡Hola! Somos Moni y Manu. ¿En qué te ayudamos?');
  opts(['Quiero cotizar o reservar','Voy a cancelar un servicio'],i=>i?cancelFlow():lead())}
