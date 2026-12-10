@@ -307,7 +307,7 @@ footer a{color:#fff}
         <li><b>Anticipo:</b> 50% por Nequi. El saldo, el día del servicio.</li>
         <li><b>Comprobante:</b> lo envías por WhatsApp con el botón del final del chat, dentro de 1 hora; si no, la reserva se libera.</li>
         <li><b>Verificación:</b> máximo 3 horas. Luego te confirmamos quién te cuida, con foto y teléfono.</li>
-        <li><b>Cancelación:</b> si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
+        <li><b>Cancelación:</b> en este mismo chat, con tu código de reserva. Si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
         <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
         <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
         <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
@@ -331,7 +331,7 @@ footer a{color:#fff}
 
 <script>
 {
-const P={visita:38000,noche:90000,paseo:25000,extra:10000},PLAT=.15,WA_NUM='573132804948'/* número de prueba (Moni); cambiar por la línea de WhatsApp Business */;
+const P={visita:38000,noche:90000,paseo:25000,extra:10000},PLAT=.15,CANCEL_MAIL='cancelaciones@moniymanu.co'/* provisional */,WA_NUM='573132804948'/* número de prueba (Moni); cambiar por la línea de WhatsApp Business */;
 const money=n=>'$'+Math.round(n).toLocaleString('es-CO');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -412,7 +412,7 @@ function bill(){
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, comprobante por WhatsApp en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
  `<p class="note" style="margin-top:12px">Si cancelas, se devuelve el 70% del anticipo. Si cancelamos nosotras, el 100%.</p>`:'<p class="empty">Cuando elijas servicio y fechas, aquí ves cuánto pagas y qué incluye.</p>');st.tot=tot;st.L=L}
 function lead(){
- step(1);say('¡Hola! Somos Moni y Manu. Antes de cotizar, ¿cómo te llamas y cómo te contactamos?');
+ step(1);say('Antes de cotizar, ¿cómo te llamas y cómo te contactamos?');
  const f=document.createElement('form');f.className='form';
  f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name"><input id="lp" required type="tel" placeholder="Celular" autocomplete="tel"><input id="le" required type="email" placeholder="Correo" autocomplete="email"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
  f.onsubmit=e=>{e.preventDefault();st.name=$('#ln').value.trim();st.phone=$('#lp').value.trim();f.remove();say(esc(st.name),1);bill();service()};msgs.append(f)}
@@ -457,7 +457,7 @@ function vac(){
 function finish(){
  step(7);say(`Listo. A la derecha ves tu factura: total ${money(st.tot)} y anticipo de ${money(st.tot/2)}. ¿Reservamos?`);
  opts(['Sí, reservar','Todavía no'],i=>{if(i){say('Perfecto, guardé tu cotización. Te escribo si se llenan las fechas.');return}
-  const code='MM-'+String(Math.floor(1000+Math.random()*9000)),lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const code='MM-'+String(Math.floor(1000+Math.random()*9000));st.res={code,ant:st.tot/2,desc:(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`)+' del '+st.date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):'')};const lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
   const fecha='del '+st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):''),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
   const des=st.L.map(l=>`• ${l[0]}: ${l[1]<0?'−'+money(-l[1]):money(l[1])}`).join('\n');
   say(`¡Reservado por 1 hora! Tu código es <b>${code}</b>. Envía ${money(st.tot/2)} al Nequi de Moni & Manu y luego toca el botón para mandarnos el comprobante por WhatsApp antes de las ${hh}.`);
@@ -472,7 +472,29 @@ function openChat(k,date){
  setTimeout(()=>{const i=msgs.querySelector('input');if(i)i.focus({preventScroll:true})},500)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;const v=b.dataset.chat;
  if(v&&!kinds[v]){if(st.name)say('Me interesa: '+esc(v),1);else st.combo=v;openChat()}else openChat(v)});
-bill();lead();
+function start(){
+ say('¡Hola! Somos Moni y Manu. ¿En qué te ayudamos?');
+ opts(['Quiero cotizar o reservar','Voy a cancelar un servicio'],i=>i?cancelFlow():lead())}
+function cancelFlow(){
+ step(0);say('Lamentamos que no puedas. Para cancelar necesitamos tu nombre, tu celular y el código de reserva que te dimos (empieza por MM-).');
+ const f=document.createElement('form');f.className='form';
+ f.innerHTML=`<input id="cn" required placeholder="Nombre" autocomplete="name" value="${esc(st.name||'')}"><input id="cp" required type="tel" placeholder="Celular" autocomplete="tel" value="${esc(st.phone||'')}"><input id="cc" placeholder="Código de reserva (MM-1234)" value="${st.res?st.res.code:''}"><label><input type="checkbox" id="nc">No tengo el código</label><button class="btn go">Seguir</button>`;
+ const cc=f.querySelector('#cc'),nc=f.querySelector('#nc');nc.onchange=()=>{cc.disabled=nc.checked};
+ f.onsubmit=e=>{e.preventDefault();const name=f.querySelector('#cn').value.trim(),phone=f.querySelector('#cp').value.trim(),code=cc.value.trim().toUpperCase();f.remove();
+  say(esc(name)+' · '+esc(phone)+(nc.checked||!code?' · sin código':' · '+esc(code)),1);
+  if(nc.checked||!/^MM-\d{4}$/.test(code)){
+   if(code&&!nc.checked)say('No encontramos una reserva con ese código.');
+   say(`Sin el código no podemos verificarla aquí. Escríbenos a <b>${CANCEL_MAIL}</b> con la copia del comprobante de tu reserva e indícanos qué día era el servicio. Te respondemos sobre la devolución en máximo 48 horas.`);
+   say('<span class="note">Correo provisional para la prueba.</span>');return}
+  const r=st.res&&st.res.code===code?st.res:{code,ant:95000,desc:'5 visitas del 15 al 19 de diciembre'};
+  const dev=Math.round(r.ant*.7);
+  say(`Encontramos tu reserva <b>${r.code}</b>: ${r.desc}, con anticipo pagado de ${money(r.ant)} (verificado).<br>Si cancelas, te devolvemos el 70%: <b>${money(dev)}</b>. ¿Confirmas la cancelación?`);
+  opts(['Sí, cancelar','No, mantener mi reserva'],i=>{if(i){say('¡Perfecto! Tu reserva sigue en pie.');return}
+   say(`Listo, tu reserva ${r.code} quedó cancelada y las fechas se liberaron. Moni te gira ${money(dev)} al celular ${esc(phone)} (Nequi) y te avisamos cuando esté hecho.`);
+   const bot=`❌ Cancelación ${r.code}\n${name} (${phone}) canceló su reserva: ${r.desc}.\nLa reserva estaba aprobada (anticipo de ${money(r.ant)} verificado) y fue cancelada por el cliente.\n\nPor favor haz el giro de la devolución:\n• Valor: ${money(dev)} (70% del anticipo; se retiene el 30% acordado)\n• Nequi: ${phone}\n\nResponde HECHO cuando lo envíes para avisarle al cliente. Las fechas ya quedaron libres en la agenda.`;
+   const v=document.createElement('div');v.className='m intern';v.innerHTML=`<b>Vista interna (solo prueba): este mensaje le llega a Moni por WhatsApp desde el bot</b><pre>${esc(bot)}</pre>`;msgs.append(v);msgs.scrollTop=msgs.scrollHeight})};
+ msgs.append(f);msgs.scrollTop=msgs.scrollHeight}
+bill();start();
 $('#urgent').onclick=()=>say('Le avisé a Moni y a Manu con tu nombre y tu número. Una de ellas te llama en minutos. Si es una emergencia médica, llama de inmediato a tu veterinario.');
 }
 </script>
