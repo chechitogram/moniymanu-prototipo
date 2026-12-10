@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moni &amp; Manu · Cuidado en Casa (prototipo)</title>
+<meta name="claude:search" content="Prototipo de la página de reservas de Moni & Manu, Cuidado en Casa: cuidado de gatos y otras mascotas a domicilio. Tiene carrusel de promociones, servicios sin precio, calendario de disponibilidad, perfiles de las cuidadoras, preguntas frecuentes y un chat que cotiza y arma una factura con el anticipo. Estilo cálido en morado y terracota, como una landing de servicio local.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and trustworthy: a neighbour's service, not a tech startup
+   IDEA the KV poster of Moni & Manu turned into a page: cream paper, purple house-and-cat, photo circles
+   PICTURE the two caregivers in circles around the house logo, then the live chat with its invoice
+   COLOUR cream ground, plum purple dominant, terracotta only for booking actions
+   TYPE Nunito 900 for titles (rounded like the KV) + Nunito Sans
+   LAYOUT laptop: hero text left, photos+house right; phone: title, photos, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ec,#1d1626);--card:light-dark(#ffffff,#2a2136);--ink:light-dark(#2b1d3a,#f3ecf8);--soft:light-dark(#6b5a7d,#c9bcd8);--plum:light-dark(#5b2e83,#c59ae8);--plum2:light-dark(#ece0f5,#3a2b4b);--terra:#d9693e;--terra-d:#b9532d;--line:light-dark(#e7dcef,#3d3150);--moni:light-dark(#1f7a6b,#3fae9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand b{font-family:Nunito,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.08;margin:0}
+h1{font-weight:900;font-size:clamp(36px,5.4vw,58px);text-wrap:balance;color:var(--plum)}
+h2{font-weight:900;font-size:clamp(28px,3.4vw,40px);color:var(--plum);margin-bottom:10px}
+h3{font-weight:800;font-size:20px}
+p{margin:0}
+a{color:var(--plum)}
+img{max-width:100%;display:block}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--soft);font-size:17px;max-width:60ch}
+.note{font-size:13px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:800 16px Nunito,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--terra);color:#fff}.btn.go:hover{background:var(--terra-d)}
+.btn.ghost{background:var(--card);color:var(--plum);box-shadow:inset 0 0 0 2px var(--plum)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{display:block;font-size:20px;color:var(--plum)}.brand small{display:block;font-size:13px;color:var(--soft)}
+nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}nav a{text-decoration:none;font-weight:700;color:var(--ink)}
+@media(max-width:860px){nav{display:none}.bar .btn{margin-left:auto}}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero .tag{font-weight:800;color:var(--soft);margin-bottom:12px}
+.hero p.lead{margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.duo{position:relative;aspect-ratio:1/0.82}
+.duo .ph{position:absolute;width:47%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid var(--plum2)}
+.duo .ph img{width:100%;height:100%;object-fit:cover}
+.duo .a{left:0;top:0}.duo .b{right:0;top:8%}
+.duo .lab{position:absolute;background:var(--plum);color:#fff;font:800 16px Nunito;padding:6px 16px;border-radius:999px}
+.duo .la{left:6%;top:40%}.duo .lb{right:6%;top:48%}
+.duo svg.house{position:absolute;left:31%;bottom:0;width:38%}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.duo{order:-1;max-width:460px;margin:0 auto;width:100%}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.step{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--plum2);color:var(--plum);font:900 20px Nunito;display:grid;place-items:center;margin-bottom:10px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.chip{border:2px solid var(--plum);color:var(--plum);background:var(--card);border-radius:999px;padding:8px 16px;font:800 15px Nunito;cursor:pointer;min-height:44px}
+.chip.on,.chip:hover{background:var(--plum);color:#fff}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.svc article{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.svc ul{margin:0;padding-left:18px;color:var(--soft)}
+.svc .btn{margin-top:auto}
+@media(max-width:860px){.svc{grid-template-columns:minmax(0,1fr)}}
+.promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.promo{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.promo b{font-family:Nunito;font-size:18px;color:var(--plum)}
+.cal{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.month{background:var(--card);border-radius:22px;padding:18px;border:1px solid var(--line)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mh b{font:900 20px Nunito}
+.mh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--plum2);color:var(--plum);font-size:18px;cursor:pointer}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.grid7 .dw{font-size:13px;color:var(--soft);font-weight:700}
+.day{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-weight:800;border:0;font-family:inherit;font-size:15px;background:transparent;color:var(--soft)}
+.day.free{background:var(--plum2);color:var(--plum);cursor:pointer}.day.free:hover{background:var(--plum);color:#fff}
+.day.full{text-decoration:line-through;opacity:.5}
+.day.sel{background:var(--terra)!important;color:#fff!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.admin{border:2px dashed var(--line);background:transparent}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-weight:700}
+.tog input{width:22px;height:22px;accent-color:var(--plum)}
+@media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.prof{background:var(--card);border-radius:24px;padding:20px;border:1px solid var(--line)}
+.collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:8px;aspect-ratio:3/2;margin-bottom:16px}
+.collage>*{border-radius:16px;overflow:hidden;background:var(--plum2);display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center;padding:0}
+.collage img{width:100%;height:100%;object-fit:cover}
+.collage>:first-child{grid-row:1/3}
+.prof ul{margin:10px 0 0;padding-left:18px}
+.pill{display:inline-block;background:var(--plum2);color:var(--plum);border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;margin:6px 6px 0 0}
+@media(max-width:760px){.team{grid-template-columns:minmax(0,1fr)}}
+.revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rev{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line)}
+.rev .st{color:var(--terra);font-size:18px;letter-spacing:2px}
+.rev b{display:block;margin-top:10px}
+@media(max-width:860px){.revs{grid-template-columns:minmax(0,1fr)}}
+.zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.map{background:var(--card);border-radius:22px;border:1px solid var(--line);aspect-ratio:4/3;overflow:hidden}
+@media(max-width:760px){.zone{grid-template-columns:minmax(0,1fr)}}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+summary{cursor:pointer;padding:16px 18px;font:800 17px Nunito;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--plum);font-size:22px;line-height:1}details[open] summary::after{content:"–"}
+details p{padding:0 18px 16px;color:var(--soft)}
+footer{background:var(--plum);color:#fff}
+footer a{color:#fff}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.foot{grid-template-columns:minmax(0,1fr)}}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:18px;z-index:40;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--soft)}
+.flow li::before{content:counter(f);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--plum2);color:var(--plum);font:900 13px Nunito}
+.flow li.done{color:var(--plum)}.flow li.done::before{content:'✓';background:var(--plum);color:#fff}
+.flow li.now{background:var(--plum);color:#fff;border-color:var(--plum)}.flow li.now::before{background:#fff;color:var(--plum)}
+.chatgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.rules h3{color:var(--plum);margin-bottom:8px}.rules ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+@media(max-width:980px){.chatgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg);width:100%;height:640px;border-radius:24px;border:1px solid var(--line);box-shadow:0 12px 32px rgb(60 20 90/.12);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden}
+.conv{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--plum);color:#fff}
+.ch img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.ch b{font-family:Nunito;font-size:18px}.ch small{display:block;opacity:.85}
+.ch button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:26px;width:44px;height:44px;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.m.me{align-self:flex-end;background:var(--plum);color:#fff;border:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.form{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;max-width:95%}
+.form input,.form select{font:16px "Nunito Sans";padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.form label{font-size:14px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.form label input{min-height:0;width:20px;height:20px;flex:none;margin-top:2px}
+.urg{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.urg button{border:0;background:transparent;color:var(--terra);font:800 15px Nunito;cursor:pointer;min-height:44px}
+.bill{padding:18px;overflow-y:auto;background:var(--card)}
+.bill h3{color:var(--plum);margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.row.sub{color:var(--soft);font-size:14px;border:0;padding:2px 0 2px 12px}
+.row.tot{font:900 20px Nunito;border-bottom:2px solid var(--plum);color:var(--plum)}
+.row.ant{background:var(--plum2);border-radius:10px;padding:10px;border:0;margin-top:10px}
+.empty{color:var(--soft);padding:30px 0;text-align:center}
+@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr);grid-template-rows:560px auto;height:auto}.conv{border-right:0}.bill{border-top:2px solid var(--plum)}}
+.fab{display:flex;align-items:center;gap:10px;padding:0 20px 0 6px;min-height:58px;font-size:17px}
+.fab img{width:46px;height:46px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.fab::after{content:"";position:absolute;left:40px;top:8px;width:12px;height:12px;border-radius:50%;background:#3fbf6f;border:2px solid #fff}
+.promo{display:flex;flex-direction:column;gap:8px}.promo .tagp{font:900 26px Nunito;color:var(--terra)}.promo .btn{margin-top:auto;align-self:flex-start;min-height:44px}
+.day.mn{background:var(--plum);color:#fff}.day.mo{background:var(--moni);color:#fff}.day.both{background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%);color:#fff}
+.legend.int{display:none}.inview .legend.int{display:flex}.inview .legend.cli{display:none}
+.demo{background:var(--terra);color:#fff;text-align:center;font-size:13px;padding:6px 16px;font-weight:700}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="demo">Prototipo de prueba: precios, reseñas y agenda son de ejemplo</div>
+<header><div class="bar">
+  <a class="brand" href="#inicio"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg><span><b>Moni & Manu</b><small>Cuidado en Casa</small></span></a>
+  <nav><a href="#servicios">Servicios</a><a href="#promos">Promociones</a><a href="#chatsec">Habla con Moni</a><a href="#disponibilidad">Disponibilidad</a><a href="#equipo">Quiénes</a><a href="#preguntas">Preguntas</a></nav>
+  <a class="btn go" href="#disponibilidad">Reservar</a>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="logo" viewBox="0 0 64 64"><path d="M6 30 32 8l26 22" fill="none" stroke="var(--plum)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="26" width="38" height="32" rx="3" fill="var(--plum2)"/><circle cx="32" cy="36" r="8" fill="var(--plum)"/><path d="M25 31l1-7 5 5zM39 31l-1-7-5 5z" fill="var(--plum)"/><ellipse cx="32" cy="51" rx="10" ry="7" fill="var(--plum)"/><path d="M42 52c6 0 6-8 2-9" fill="none" stroke="var(--plum)" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="35" r="1.3" fill="#f4c9a8"/><circle cx="35" cy="35" r="1.3" fill="#f4c9a8"/></symbol>
+  <symbol id="paw" viewBox="0 0 40 40"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="9" cy="15" r="4.5"/><circle cx="16" cy="9" r="4.5"/><circle cx="24" cy="9" r="4.5"/><circle cx="31" cy="15" r="4.5"/></symbol>
+</defs></svg>
+
+<main id="inicio">
+<section class="band"><div class="wrap hero">
+  <div>
+    <p class="tag">Cuidado de mascotas a domicilio en Usaquén</p>
+    <h1>¿Te vas de viaje? Tu gato se queda en casa.</h1>
+    <p class="lead">Vamos a su hogar, lo alimentamos y lo consentimos. Sin jaulas, sin viajes, sin sustos. Visitas, noches y paseos, siempre en tu casa.</p>
+    <div class="cta"><a class="btn go" href="#disponibilidad">Ver disponibilidad</a><button class="btn ghost" data-chat="">Habla con Moni</button></div>
+  </div>
+  <div class="duo" aria-label="Moni y Manu">
+    <div class="ph a"><img src="moni-gato.jpg" alt="Moni abrazando a una gata carey"></div>
+    <div class="ph b"><img src="manu-conejo2.jpg" alt="Manu con un conejo blanco y negro"></div>
+    <span class="lab la">Moni</span><span class="lab lb">Manu</span>
+    <svg class="house" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--plum2)"><div class="wrap">
+  <h2>Así funciona</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Cuéntale a Moni</h3><p>Qué mascota tienes, qué fechas y qué necesita. El chat te arma la cotización al instante.</p></div>
+    <div class="step"><div class="n">2</div><h3>Reserva con el 50%</h3><p>Pagas el anticipo por Nequi y subes la foto del comprobante en el mismo chat, dentro de la hora siguiente.</p></div>
+    <div class="step"><div class="n">3</div><h3>Viaja tranquilo</h3><p>Te confirmamos quién te cuida y recibes fotos y video después de cada visita.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="chatsec"><div class="wrap">
+  <h2>Habla con Moni</h2>
+  <p class="lead">Moni es nuestra asistente. Te responde al instante, a cualquier hora, y te arma la factura mientras conversan. Si algo se sale de lo normal, Moni o Manu siguen la conversación en persona.</p>
+  <ol class="flow" id="flow"><li>Tus datos</li><li>Servicio</li><li>Mascota</li><li>Fechas</li><li>Barrio</li><li>Vacunas</li><li>Factura y pago</li></ol>
+  <div class="chatgrid">
+    <div class="panel" id="chat" aria-label="Chat con Moni">
+      <div class="conv">
+        <div class="ch"><img src="moni-cara.jpg" alt=""><div><b>Moni</b><small>En línea · te ayudo a cotizar y reservar</small></div></div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="urg"><span>¿Es una urgencia con tu mascota?</span><button id="urgent">Es urgente</button></div>
+      </div>
+      <aside class="bill" id="bill"></aside>
+    </div>
+    <aside class="rules">
+      <h3>Reglas de la reserva</h3>
+      <ul>
+        <li><b>Anticipación:</b> noches 48 h, visitas 24 h y paseos 12 h.</li>
+        <li><b>Anticipo:</b> 50% por Nequi. El saldo, el día del servicio.</li>
+        <li><b>Comprobante:</b> lo subes en el chat dentro de 1 hora; si no, la reserva se libera.</li>
+        <li><b>Verificación:</b> máximo 3 horas. Luego te confirmamos quién te cuida, con foto y teléfono.</li>
+        <li><b>Cancelación:</b> si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
+        <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
+        <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
+        <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
+      </ul>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band" id="servicios" style="background:var(--plum2)"><div class="wrap">
+  <h2>Servicios</h2>
+  <p class="lead" style="margin-bottom:18px">Cada hogar es distinto, así que cotizamos contigo según tus fechas y tus mascotas.</p>
+  <div class="svc" id="svc"></div>
+</div></section>
+
+<section class="band" id="promos"><div class="wrap">
+  <h2>Promociones</h2>
+  <p class="lead">Todas premian las reservas largas, para que tu gato tenga compañía todo tu viaje. Aplican a visitas, noches o paseos en días seguidos. No se suman entre sí: Moni aplica la que más te conviene.</p>
+  <div class="promos" id="plist"></div>
+</div></section>
+
+<section class="band" id="disponibilidad"><div class="wrap">
+  <h2>Disponibilidad</h2>
+  <p class="lead" style="margin-bottom:18px">Elige el servicio y toca un día libre para empezar tu reserva.</p>
+  <div class="cal">
+    <div class="month" id="month">
+      <div class="mh"><button id="pm" aria-label="Mes anterior">‹</button><b id="mt"></b><button id="nm" aria-label="Mes siguiente">›</button></div>
+      <div class="grid7" id="cg"></div>
+      <div class="legend cli"><span><i style="background:var(--plum2)"></i>Disponible</span><span><i style="background:var(--line)"></i>Lleno o sin la anticipación mínima</span></div><div class="legend int"><span><i style="background:var(--plum)"></i>Libre Manu</span><span><i style="background:var(--moni)"></i>Libre Moni</span><span><i style="background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%)"></i>Libres las dos</span></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>¿Qué necesitas?</b><div class="seg" id="kind"></div><p class="note" id="rule" style="margin-top:10px"></p></div>
+      <div class="box admin"><b>Vista interna (solo demo)</b><p class="note">El cliente no ve esto. Un día sale libre si al menos una cuidadora activa tiene espacio.</p><div id="carers"></div><label class="tog" style="border-top:1px solid var(--line);margin-top:6px">Ver días por cuidadora<input type="checkbox" id="byc" checked></label></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="equipo" style="background:var(--plum2)"><div class="wrap">
+  <h2>Quiénes te cuidan</h2>
+  <p class="lead" style="margin-bottom:18px">Perfiles en borrador, para completar con ellas.</p>
+  <div class="team">
+    <article class="prof">
+      <div class="collage"><img src="moni-gato.jpg" alt="Moni con una gata carey"><img src="moni-husky.jpg" alt="Moni con un husky"><img src="moni-bulldog.jpg" alt="Moni con un bulldog"></div>
+      <h3>Moni</h3><p style="color:var(--soft)">Rescatista y cuidadora</p>
+      <ul><li>Ha tenido y rescatado mascotas toda su vida.</li><li>Gatos, perros y animales grandes y pequeños.</li><li>Hace las visitas, las noches y los paseos.</li></ul>
+      <span class="pill">Rescate animal</span><span class="pill">Gatos tímidos</span><span class="pill">Paseos</span>
+    </article>
+    <article class="prof">
+      <div class="collage"><img src="manu-conejo2.jpg" alt="Manu con un conejo blanco y negro"><img src="manu-perros.jpg" alt="Manu con dos perros en el pasto"><img src="manu-caballo.jpg" alt="Manu con un caballo"></div>
+      <h3>Manuela</h3><p style="color:var(--soft)">Estudiante de 9º semestre de Medicina Veterinaria</p>
+      <ul><li>Reconoce señales de alerta y sabe cuándo ir al veterinario.</li><li>Puede dar medicamentos indicados por tu veterinario.</li><li>Arranca primero con las reservas.</li></ul>
+      <span class="pill">Veterinaria en formación</span><span class="pill">Medicamentos</span><span class="pill">Gatos mayores</span>
+    </article>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Lo que dicen</h2>
+  <p class="note" style="margin-bottom:16px">Reseñas de ejemplo para el prototipo. Se reemplazan por reseñas reales antes de publicar.</p>
+  <div class="revs" id="revs"></div>
+</div></section>
+
+<section class="band" style="background:var(--plum2)"><div class="wrap zone">
+  <div><h2>Dónde trabajamos</h2><p class="lead">En el norte de Usaquén: de la calle 170 a la calle 193, entre la Autopista Norte y la carrera 7.</p>
+  <p style="margin-top:12px">Tibabita, San Antonio, Libertad, Verbenal, Lijacá, Balmoral Norte, San Antonio Noroccidental, La Uribe y sus conjuntos.</p>
+  <p class="note" style="margin-top:12px">¿Vives cerca del límite? Cuéntale tu dirección a Moni en el chat y te confirmamos.</p></div>
+  <div class="map"><svg viewBox="640 150 900 760" width="100%" height="100%" role="img" aria-label="Mapa esquemático de la zona de cobertura, de la calle 170 a la 193 entre la Autopista Norte y la carrera 7">
+    <rect x="640" y="150" width="900" height="760" fill="var(--card)"/>
+    <g stroke="var(--line)" stroke-width="5" fill="none" stroke-linecap="round">
+      <path d="M1200 160v740M1000 160v740M900 400h560M700 620h700M900 290h500"/>
+    </g>
+    <g stroke="light-dark(#cbbcd9,#5a4a6e)" stroke-width="16" fill="none" stroke-linecap="round">
+      <path d="M720 905 830 160"/><path d="M1440 905c-10-120-10-200-60-300s-60-240-90-440"/><path d="M660 735 1500 870"/><path d="M730 495h600"/><path d="M1100 190l300 50"/>
+    </g>
+    <path d="M800 215 830 185 930 175 1100 185 1200 190 1300 205 1380 235 1420 270 1440 320 1470 370 1485 450 1490 600 1470 660 1450 700 1450 840 1420 875 1360 880 1290 875 1170 840 1080 820 950 810 820 800 780 762 710 745 695 640 730 490 770 420 795 300Z" fill="var(--plum)" fill-opacity=".16" stroke="var(--plum)" stroke-width="6" stroke-dasharray="16 10" stroke-linejoin="round"/>
+    <g font-family="Nunito Sans,sans-serif" font-size="22" fill="var(--soft)" font-weight="700">
+      <text x="745" y="880" transform="rotate(-82 745 880)">Autopista Norte</text>
+      <text x="1395" y="600" transform="rotate(-78 1395 600)">Carrera 7</text>
+      <text x="1000" y="845" transform="rotate(9 1000 845)">Calle 170</text>
+      <text x="1240" y="485">Calle 183</text>
+      <text x="1180" y="228" transform="rotate(9 1180 228)">Calle 193</text>
+    </g>
+    <g font-family="Nunito,sans-serif" font-weight="900" font-size="24" fill="var(--plum)" text-anchor="middle">
+      <text x="920" y="250">Tibabita</text><text x="1110" y="320">San Antonio</text><text x="975" y="360">Libertad</text><text x="1110" y="380">Verbenal</text>
+      <text x="1240" y="410">Lijacá</text><text x="985" y="470">Balmoral Norte</text><text x="1005" y="600">San Antonio</text><text x="1005" y="626">Noroccidental</text><text x="855" y="765">La Uribe</text>
+    </g>
+    <g font-family="Nunito Sans,sans-serif" font-size="18" fill="var(--soft)" text-anchor="middle">
+      <text x="1180" y="735">U. San Buenaventura</text><text x="1300" y="815">Colegio Anglo Americano</text><text x="770" y="665">Portal del Norte</text>
+    </g>
+  </svg></div>
+</div></section>
+
+<section class="band" id="preguntas"><div class="wrap" style="max-width:860px">
+  <h2>Preguntas frecuentes</h2>
+  <div id="faq" style="margin-top:16px"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap foot">
+  <div><div class="brand"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" style="--plum:#fff;--plum2:#7a4ba3"><use href="#logo"/></svg><span><b style="color:#fff">Moni & Manu</b><small style="color:#e6d6f2">Cuidado en Casa · Usaquén, Bogotá</small></span></div></div>
+  <div><b>Contacto</b><p><a href="#chatsec">Habla con Moni en el chat</a></p><p>Instagram: @moni.y.manu</p></div>
+  <div><b>Legal</b><p><a href="#preguntas">Política de cancelación</a></p><p>Política de tratamiento de datos</p><p>Términos de la reserva</p></div>
+</div></footer>
+
+<button class="btn go fab" data-chat=""><img src="moni-cara.jpg" alt="">Habla con Moni</button>
+
+<script>
+{
+const P={visita:38000,noche:90000,paseo:25000,extra:10000},PLAT=.15;
+const money=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+const promos=[
+ {t:'Semana tranquila',g:'10% menos',d:'Reserva 5 o 6 días seguidos de visitas, noches o paseos y te descontamos el 10% del total.',ej:'Ejemplo: 5 visitas a tu gato, $190.000 → $171.000.'},
+ {t:'Viaje largo',g:'1 día gratis',d:'Reserva 7 días seguidos o más y el 8º día va por nuestra cuenta.',ej:'Ejemplo: 7 visitas a tu gato, $266.000, y la 8ª visita es gratis.'},
+ {t:'Noches tranquilas',g:'1 noche gratis',d:'Si son noches en tu casa, también aplica: con 7 noches seguidas, la 8ª es gratis.',ej:'Ejemplo: 7 noches, $630.000, y la 8ª noche es gratis.'}];
+$('#plist').innerHTML=promos.map(p=>`<div class="promo"><span class="tagp">${p.g}</span><b>${p.t}</b><p>${p.d}</p><p class="note">${p.ej}</p><button class="btn ghost" data-chat="${esc(p.t)}">Cotizar con esta promoción</button></div>`).join('');
+
+const svcs=[
+ {k:'visita',t:'Visitas a domicilio',i:['Una hora en tu casa','Comida, agua, arenero, juego y cepillado','Si es perro, paseo de 20 minutos','Fotos y video de cada visita']},
+ {k:'noche',t:'Noches en tu casa',i:['La cuidadora duerme en tu casa, de 8 p. m. a 8 a. m.','Cena y desayuno para tu mascota','Compañía para gatos que no se quedan solos']},
+ {k:'paseo',t:'Paseos',i:['Por horas, en el horario que elijas','Para perros, saliendo desde tu casa','Se puede sumar a cualquier visita']}];
+$('#svc').innerHTML=svcs.map(s=>`<article><h3>${s.t}</h3><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn go" data-chat="${s.k}">Habla con Moni para cotizar</button></article>`).join('');
+
+const revs=[['Mi gata Luna no come cuando la dejamos sola. Con las visitas comió todos los días y nos llegaba video.','Carolina, Verbenal'],['Manu le dio el medicamento a Toby a la hora exacta. Volvimos y estaba como si nada.','Andrés, Lijacá'],['La noche en casa fue clave: Simón es mayor y no le gusta estar solo de noche.','Paula, San Antonio']];
+$('#revs').innerHTML=revs.map(r=>`<div class="rev"><div class="st">★★★★★</div><p>${r[0]}</p><b>${r[1]}</b><span class="note">Reseña de ejemplo</span></div>`).join('');
+
+const faq=[
+ ['¿Dónde cuidan a mi mascota?','Siempre en tu casa, en el norte de Usaquén (calle 170 a 193, entre la Autopista y la carrera 7). No la llevamos a ningún otro lugar.'],
+ ['¿Qué incluye una visita?','Una hora: comida, agua, arenero limpio, juego, cepillado y fotos o video. Si es perro, incluye un paseo de 20 minutos.'],
+ ['¿Cómo funciona la noche en casa?','La cuidadora llega en la noche, duerme en tu casa y sale en la mañana, con cena y desayuno para tu mascota.'],
+ ['¿Con cuánta anticipación reservo?','48 horas para noches, 24 horas para visitas y 12 horas para paseos.'],
+ ['¿Cómo pago?','Reservas con el 50% por Nequi y subes la foto del comprobante en el chat en la hora siguiente. El saldo se paga el día del servicio.'],
+ ['¿Qué pasa si no envío el comprobante?','La reserva se cancela sola después de una hora y la fecha queda libre para otra persona.'],
+ ['¿Y si cancelo?','Si cancelas tú, te devolvemos el 70% del anticipo. Si cancelamos nosotras, te devolvemos el 100%.'],
+ ['¿Mi mascota necesita vacunas?','Sí, al día. Si le falta alguna, te asesoramos y te acompañamos para ponerla antes del servicio.'],
+ ['¿Quién va a ir a mi casa?','Moni o Manu. Al confirmar tu reserva te enviamos el nombre, la foto y el teléfono de quien te va a cuidar.'],
+ ['¿Qué pasa si mi mascota se enferma?','Te avisamos de inmediato. Manu estudia 9º semestre de veterinaria y sabe reconocer una urgencia; con tu autorización la llevamos a tu veterinario o al más cercano.']];
+$('#faq').innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+/* disponibilidad: agenda de ejemplo por cuidadora */
+const kinds={visita:['Visita',24],noche:['Noche en casa',48],paseo:['Paseo',12]};
+let kind='visita',view=new Date(),sel=null;view.setDate(1);
+const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31]}];
+$('#kind').innerHTML=Object.entries(kinds).map(([k,v])=>`<button class="chip${k===kind?' on':''}" data-k="${k}">${v[0]}</button>`).join('');
+$('#kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;for(const c of $('#kind').children)c.classList.toggle('on',c===b);draw()};
+$('#carers').innerHTML=carers.map((c,i)=>`<label class="tog"><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;background:var(${i?'--moni':'--plum'})"></i>${c.n} activa</span><input type="checkbox" id="car${i}" ${c.on?'checked':''}></label>`).join('');
+$('#byc').onchange=draw;
+$('#carers').onchange=e=>{const i=+e.target.id.slice(3);carers[i].on=e.target.checked;draw()};
+const who=d=>carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n);const free=d=>who(d).length>0;
+function draw(){
+ const y=view.getFullYear(),m=view.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ const min=new Date(Date.now()+kinds[kind][1]*36e5);
+ {const t=view.toLocaleDateString('es-CO',{month:'long',year:'numeric'});$('#mt').textContent=t[0].toUpperCase()+t.slice(1)}
+ $('#rule').textContent=`${kinds[kind][0]}: se reserva con mínimo ${kinds[kind][1]} horas de anticipación.`;
+ let h=['lu','ma','mi','ju','vi','sá','do'].map(d=>`<div class="dw">${d}</div>`).join('')+'<div></div>'.repeat(first);
+ const iv=$('#byc').checked;$('#month').classList.toggle('inview',iv);
+ for(let d=1;d<=n;d++){const dt=new Date(y,m,d,20);const ok=dt>=min&&free(dt);const s=sel&&sel.getTime()===new Date(y,m,d).getTime();
+  const w=who(dt),cc=iv&&ok?(w.length>1?' both':w[0]==='Manu'?' mn':' mo'):'';
+  h+=`<button class="day ${ok?'free':'full'}${cc}${s?' sel':''}" ${ok?`data-d="${d}"`:'disabled'} aria-label="${d}${ok?' disponible'+(iv?', '+w.join(' y '):''):' no disponible'}">${d}</button>`}
+ $('#cg').innerHTML=h}
+$('#cg').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=new Date(view.getFullYear(),view.getMonth(),+b.dataset.d);draw();openChat(kind,sel)};
+$('#pm').onclick=()=>{view.setMonth(view.getMonth()-1);draw()};$('#nm').onclick=()=>{view.setMonth(view.getMonth()+1);draw()};
+draw();
+
+/* chat + factura */
+const st={};const msgs=$('#msgs');
+const say=(h,me)=>{const d=document.createElement('div');d.className='m'+(me?' me':'');d.innerHTML=h;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;return d};
+const opts=(list,fn)=>{const d=document.createElement('div');d.className='opts';d.innerHTML=list.map((o,i)=>`<button class="chip" data-i="${i}">${o}</button>`).join('');d.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;d.remove();say(esc(list[b.dataset.i]),1);fn(+b.dataset.i)};msgs.append(d);msgs.scrollTop=msgs.scrollHeight};
+const step=n=>[...$('#flow').children].forEach((li,i)=>{li.className=i<n-1?'done':i===n-1?'now':''});
+function bill(){
+ const L=[];const pets=+st.pets||1,ex=pets-1;
+ /* mascota adicional: se suma por dentro al valor de cada visita o noche, no se muestra aparte */
+ const uv=P.visita+ex*P.extra,un=P.noche+ex*P.extra;
+ if(st.vis)L.push([`Visitas: ${st.vis} × ${money(uv)}`,st.vis*uv]);
+ if(st.noc)L.push([`Noches en casa: ${st.noc} × ${money(un)}`,st.noc*un]);
+ if(st.pas)L.push([`Horas de paseo: ${st.pas} × ${money(P.paseo)}`,st.pas*P.paseo]);
+ const base=L.reduce((a,b)=>a+b[1],0);const days=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);let tot=base;
+ if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:P[k]+(ex*P.extra);L.push([`Promoción Viaje largo: ${k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo'} de regalo (vale ${money(u)})`,0])}
+ else if(days>=5){const dc=Math.round(base*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
+ $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):'Se arma mientras conversas'}</p>`+
+ (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
+ `<div class="row sub"><span>Lo que recibe la cuidadora</span><span>${money(tot*(1-PLAT))}</span></div><div class="row sub"><span>Tarifa de plataforma y desplazamiento (15%)</span><span>${money(tot*PLAT)}</span></div><div class="row sub"><span>IVA</span><span>No aplica</span></div>`+
+ `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, subes el comprobante en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
+ `<p class="note" style="margin-top:12px">Si cancelas, se devuelve el 70% del anticipo. Si cancelamos nosotras, el 100%.</p>`:'<p class="empty">Cuando elijas servicio y fechas, aquí ves cuánto pagas y qué incluye.</p>');st.tot=tot}
+function lead(){
+ step(1);say('¡Hola! Soy Moni. Antes de cotizar, ¿cómo te llamas y cómo te contacto?');
+ const f=document.createElement('form');f.className='form';
+ f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name"><input id="lp" required type="tel" placeholder="Celular" autocomplete="tel"><input id="le" required type="email" placeholder="Correo" autocomplete="email"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
+ f.onsubmit=e=>{e.preventDefault();st.name=$('#ln').value.trim();f.remove();say(esc(st.name),1);bill();service()};msgs.append(f)}
+function service(){
+ if(st.k){return pet()}
+ step(2);
+ say(`Mucho gusto, ${esc(st.name)}.${st.combo?' Vienes por la promoción '+esc(st.combo)+'; la aplico sola si tus fechas cumplen.':''} ¿Qué necesitas?`);
+ opts(['Visitas','Noches en casa','Paseos'],i=>{st.k=['visita','noche','paseo'][i];pet()})}
+function pet(){
+ step(3);say('¿Qué mascota es y cuántas son?');
+ opts(['1 gato','2 gatos','1 perro','Gato y perro','Otro animal'],i=>{st.pets=[1,2,1,2,1][i];st.dog=i===2||i===3;
+  if(i===4)say('Con otros animales la reserva queda como solicitud: Moni la revisa y el valor puede cambiar.');dates()})}
+function dates(){
+ step(4);const h=kinds[st.k][1];
+ if(!st.date){const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);st.date=new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+ say(`Te propongo empezar el ${st.date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})} (mínimo ${h} horas de anticipación). ¿Cuántos días te vas?`);
+ opts(['3 días','5 días (10% menos)','7 días (+1 gratis)'],i=>{const n=[3,5,7][i];st.vis=st.noc=st.pas=0;
+  if(st.k==='visita')st.vis=n;if(st.k==='noche')st.noc=n;if(st.k==='paseo')st.pas=n;bill();
+  if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()})}
+function zone(){
+ step(5);say('¿En qué barrio vives?');
+ opts(['Verbenal','San Antonio','Tibabita','Lijacá','Balmoral Norte','La Uribe','Otro barrio'],i=>{if(i===6){say('Puede que estés fuera de la zona. Sigamos y, antes de cobrarte, Moni revisa tu dirección y te confirma.')}vac()})}
+function vac(){
+ step(6);say('¿Sus vacunas están al día?');
+ opts(['Sí, al día','No estoy seguro'],i=>{if(i)say('Tranquilo, te asesoramos y te acompañamos para ponerlas antes del servicio.');finish()})}
+function finish(){
+ step(7);say(`Listo. A la derecha ves tu factura: total ${money(st.tot)} y anticipo de ${money(st.tot/2)}. ¿Reservamos?`);
+ opts(['Sí, reservar','Todavía no'],i=>{if(i){say('Perfecto, guardé tu cotización. Te escribo si se llenan las fechas.');return}
+  say(`¡Reservado por 1 hora! Envía ${money(st.tot/2)} al Nequi de Moni & Manu y sube aquí la foto del comprobante. Verificamos en máximo 3 horas y te confirmamos quién te cuida, con su foto y teléfono.`);
+  const f=document.createElement('form');f.className='form';f.innerHTML='<label style="flex-direction:column">Foto del comprobante<input type="file" accept="image/*,application/pdf" required style="width:auto;height:auto"></label><button class="btn go">Enviar comprobante</button>';
+  f.onsubmit=e=>{e.preventDefault();f.remove();say('Comprobante enviado',1);say('¡Recibido! Lo verificamos y te confirmamos por mensaje en máximo 3 horas.')};msgs.append(f);msgs.scrollTop=msgs.scrollHeight;
+  say('<span class="note">Si en una hora no llega el comprobante, la reserva se libera.</span>')})}
+function openChat(k,date){
+ $('#chatsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ if(k&&kinds[k]&&!st.k)st.k=k;if(date){st.date=date;if(st.name){say(`Elegiste el ${date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})}.`,1)}bill()}
+ setTimeout(()=>{const i=msgs.querySelector('input');if(i)i.focus({preventScroll:true})},500)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;const v=b.dataset.chat;
+ if(v&&!kinds[v]){if(st.name)say('Me interesa: '+esc(v),1);else st.combo=v;openChat()}else openChat(v)});
+bill();lead();
+$('#urgent').onclick=()=>say('Le avisé a Moni y a Manu con tu nombre y tu número. Una de ellas te llama en minutos. Si es una emergencia médica, llama de inmediato a tu veterinario.');
+}
+</script>
+</body>
+</html>
