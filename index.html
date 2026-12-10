@@ -310,7 +310,7 @@ footer a{color:#fff}
         <li><b>Cancelación:</b> en este mismo chat, con tu código de reserva. Si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
         <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
         <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
-        <li><b>Reserva urgente:</b> +$50.000 y te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Primero confirmamos en máximo 15 minutos qué cuidadora va y solo después te cobramos; si ninguna puede, no pagas el adicional.</li>
+        <li><b>Reserva urgente:</b> +$50.000 y te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Se atiende por WhatsApp con el botón del chat: confirmamos en máximo 15 minutos qué cuidadora va y solo después te cobramos; si ninguna puede, no pagas el adicional.</li>
         <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
       </ul>
     </aside>
@@ -512,11 +512,14 @@ function cancelFlow(){
  msgs.append(f);msgs.scrollTop=msgs.scrollHeight}
 bill();start();
 $('#vet').href=`https://wa.me/${VET_NUM}?text=${encodeURIComponent('Hola, vengo de la página de Moni & Manu y tengo una consulta sobre la salud de mi mascota.')}`;
-$('#urgent').onclick=()=>{if(st.urg)return;st.urg=true;
+$('#urgent').onclick=()=>{
+ /* la reserva urgente se maneja solo por WhatsApp: el cliente no tiene que esperar en la página */
+ const det=[st.name&&`Soy ${st.name}`,st.k&&`Servicio: ${kinds[st.k][0].toLowerCase()}`,st.pets&&`Mascotas: ${st.pets}`,st.barrio&&`Barrio: ${st.barrio}`].filter(Boolean).join('. ');
+ const txt=`⚡ Hola, necesito una RESERVA URGENTE (atención en menos de 1 hora, +$50.000).${det?' '+det+'.':''} ¿Quién puede venir?`;
+ window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
  say('⚡ Reserva urgente',1);
- say('Activamos la <b>reserva urgente</b>: por $50.000 adicionales te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Antes de cobrarte confirmamos qué cuidadora va, en máximo 15 minutos; si ninguna puede, no pagas el adicional.');
- say('<span class="note">Si tu mascota está enferma o herida, toca "Hablar con un veterinario".</span>');
- if(!st.name){msgs.querySelectorAll('.opts,.form').forEach(x=>x.remove());lead()}else bill()};
+ say('Te pasamos a <b>WhatsApp</b> para atenderte más rápido. Allí te confirmamos en máximo 15 minutos qué cuidadora va y solo entonces te enviamos el pago, con los $50.000 del servicio urgente. Si ninguna puede, no pagas el adicional.');
+ say('<span class="note">Si tu mascota está enferma o herida, toca "Hablar con un veterinario".</span>')};
 }
 </script>
 </body>
