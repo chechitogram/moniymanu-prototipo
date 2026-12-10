@@ -148,8 +148,9 @@ footer a{color:#fff}
 .empty{color:var(--soft);padding:30px 0;text-align:center}
 @media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr);grid-template-rows:560px auto;height:auto}.conv{border-right:0}.bill{border-top:2px solid var(--plum)}}
 .fab{display:flex;align-items:center;gap:10px;padding:0 20px 0 6px;min-height:58px;font-size:17px}
-.fab img{width:46px;height:46px;border-radius:50%;border:2px solid #fff;object-fit:cover}
-.fab::after{content:"";position:absolute;left:40px;top:8px;width:12px;height:12px;border-radius:50%;background:#3fbf6f;border:2px solid #fff}
+.faces{display:flex;flex:none}.faces img{width:40px;height:40px;border-radius:50%;border:2px solid #fff;object-fit:cover}.faces img+img{margin-left:-14px}
+.fab .faces img{width:44px;height:44px}
+.fab::after{content:"";position:absolute;left:68px;top:8px;width:12px;height:12px;border-radius:50%;background:#3fbf6f;border:2px solid #fff}
 .promo{display:flex;flex-direction:column;gap:8px}.promo .tagp{font:900 26px Nunito;color:var(--terra)}.promo .btn{margin-top:auto;align-self:flex-start;min-height:44px}
 .day.mn{background:var(--plum);color:#fff}.day.mo{background:var(--moni);color:#fff}.day.both{background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%);color:#fff}
 .legend.int{display:none}.inview .legend.int{display:flex}.inview .legend.cli{display:none}
@@ -161,7 +162,7 @@ footer a{color:#fff}
 <div class="demo">Prototipo de prueba: precios, reseñas y agenda son de ejemplo</div>
 <header><div class="bar">
   <a class="brand" href="#inicio"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg><span><b>Moni & Manu</b><small>Cuidado en Casa</small></span></a>
-  <nav><a href="#servicios">Servicios</a><a href="#promos">Promociones</a><a href="#chatsec">Habla con Moni</a><a href="#disponibilidad">Disponibilidad</a><a href="#equipo">Quiénes</a><a href="#preguntas">Preguntas</a></nav>
+  <nav><a href="#servicios">Servicios</a><a href="#promos">Promociones</a><a href="#chatsec">Habla con Moni & Manu</a><a href="#disponibilidad">Disponibilidad</a><a href="#equipo">Quiénes</a><a href="#preguntas">Preguntas</a></nav>
   <a class="btn go" href="#disponibilidad">Reservar</a>
 </div></header>
 
@@ -176,7 +177,7 @@ footer a{color:#fff}
     <p class="tag">Cuidado de mascotas a domicilio en Usaquén</p>
     <h1>¿Te vas de viaje? Tu <em class="pet">gato</em> o tu <em class="pet">perro</em> se queda en casa.</h1>
     <p class="lead">Vamos a su hogar, lo alimentamos y lo consentimos. Sin jaulas, sin viajes, sin sustos. Visitas, noches y paseos, siempre en tu casa.</p>
-    <div class="cta"><a class="btn go" href="#disponibilidad">Ver disponibilidad</a><button class="btn ghost" data-chat="">Habla con Moni</button></div>
+    <div class="cta"><a class="btn go" href="#disponibilidad">Ver disponibilidad</a><button class="btn ghost" data-chat="">Habla con Moni & Manu</button></div>
   </div>
   <div class="duo" aria-label="Moni y Manu">
     <div class="ph a"><img src="moni-gato.jpg" alt="Moni abrazando a una gata carey"></div>
@@ -189,20 +190,20 @@ footer a{color:#fff}
 <section class="band" style="background:var(--plum2)"><div class="wrap">
   <h2>Así funciona</h2>
   <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Cuéntale a Moni</h3><p>Qué mascota tienes, qué fechas y qué necesita. El chat te arma la cotización al instante.</p></div>
+    <div class="step"><div class="n">1</div><h3>Cuéntanos en el chat</h3><p>Qué mascota tienes, qué fechas y qué necesita. El chat te arma la cotización al instante.</p></div>
     <div class="step"><div class="n">2</div><h3>Reserva con el 50%</h3><p>Pagas el anticipo por Nequi y subes la foto del comprobante en el mismo chat, dentro de la hora siguiente.</p></div>
     <div class="step"><div class="n">3</div><h3>Viaja tranquilo</h3><p>Te confirmamos quién te cuida y recibes fotos y video después de cada visita.</p></div>
   </div>
 </div></section>
 
 <section class="band" id="chatsec"><div class="wrap">
-  <h2>Habla con Moni</h2>
-  <p class="lead">Moni es nuestra asistente. Te responde al instante, a cualquier hora, y te arma la factura mientras conversan. Si algo se sale de lo normal, Moni o Manu siguen la conversación en persona.</p>
+  <h2>Habla con Moni & Manu</h2>
+  <p class="lead">Un solo chat con las dos. Nuestra asistente te responde al instante, a cualquier hora, y te arma la factura mientras conversan. Moni y Manu ven la conversación y entran en persona cuando hace falta.</p>
   <ol class="flow" id="flow"><li>Tus datos</li><li>Servicio</li><li>Mascota</li><li>Fechas</li><li>Barrio</li><li>Vacunas</li><li>Factura y pago</li></ol>
   <div class="chatgrid">
-    <div class="panel" id="chat" aria-label="Chat con Moni">
+    <div class="panel" id="chat" aria-label="Chat con Moni y Manu">
       <div class="conv">
-        <div class="ch"><img src="moni-cara.jpg" alt=""><div><b>Moni</b><small>En línea · te ayudo a cotizar y reservar</small></div></div>
+        <div class="ch"><span class="faces"><img src="moni-cara.jpg" alt=""><img src="manu-cara.jpg" alt=""></span><div><b>Moni & Manu</b><small>En línea · te ayudamos a cotizar y reservar</small></div></div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
         <div class="urg"><span>¿Es una urgencia con tu mascota?</span><button id="urgent">Es urgente</button></div>
       </div>
@@ -232,7 +233,7 @@ footer a{color:#fff}
 
 <section class="band" id="promos"><div class="wrap">
   <h2>Promociones</h2>
-  <p class="lead">Todas premian las reservas largas, para que tu gato tenga compañía todo tu viaje. Aplican a visitas, noches o paseos en días seguidos. No se suman entre sí: Moni aplica la que más te conviene.</p>
+  <p class="lead">Todas premian las reservas largas, para que tu gato tenga compañía todo tu viaje. Aplican a visitas, noches o paseos en días seguidos. No se suman entre sí: aplicamos la que más te conviene.</p>
   <div class="promos" id="plist"></div>
 </div></section>
 
@@ -280,7 +281,7 @@ footer a{color:#fff}
 <section class="band" style="background:var(--plum2)"><div class="wrap zone">
   <div><h2>Dónde trabajamos</h2><p class="lead">En el norte de Usaquén: de la calle 170 a la calle 193, entre la Autopista Norte y la carrera 7.</p>
   <p style="margin-top:12px">Tibabita, San Antonio, Libertad, Verbenal, Lijacá, Balmoral Norte, San Antonio Noroccidental, La Uribe y sus conjuntos.</p>
-  <p class="note" style="margin-top:12px">¿Vives cerca del límite? Cuéntale tu dirección a Moni en el chat y te confirmamos.</p></div>
+  <p class="note" style="margin-top:12px">¿Vives cerca del límite? Cuéntanos tu dirección en el chat y te confirmamos.</p></div>
   <div class="map"><svg viewBox="640 150 900 760" width="100%" height="100%" role="img" aria-label="Mapa esquemático de la zona de cobertura, de la calle 170 a la 193 entre la Autopista Norte y la carrera 7">
     <rect x="640" y="150" width="900" height="760" fill="var(--card)"/>
     <g stroke="var(--line)" stroke-width="5" fill="none" stroke-linecap="round">
@@ -315,11 +316,11 @@ footer a{color:#fff}
 
 <footer class="band"><div class="wrap foot">
   <div><div class="brand"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" style="--plum:#fff;--plum2:#7a4ba3"><use href="#logo"/></svg><span><b style="color:#fff">Moni & Manu</b><small style="color:#e6d6f2">Cuidado en Casa · Usaquén, Bogotá</small></span></div></div>
-  <div><b>Contacto</b><p><a href="#chatsec">Habla con Moni en el chat</a></p><p>Instagram: @moni.y.manu</p></div>
+  <div><b>Contacto</b><p><a href="#chatsec">Habla con Moni & Manu en el chat</a></p><p>Instagram: @moni.y.manu</p></div>
   <div><b>Legal</b><p><a href="#preguntas">Política de cancelación</a></p><p>Política de tratamiento de datos</p><p>Términos de la reserva</p></div>
 </div></footer>
 
-<button class="btn go fab" data-chat=""><img src="moni-cara.jpg" alt="">Habla con Moni</button>
+<button class="btn go fab" data-chat=""><span class="faces"><img src="moni-cara.jpg" alt=""><img src="manu-cara.jpg" alt=""></span>Habla con Moni & Manu</button>
 
 <script>
 {
@@ -338,7 +339,7 @@ const svcs=[
  {k:'visita',t:'Visitas a domicilio',i:['Una hora en tu casa','Comida, agua, arenero, juego y cepillado','Si es perro, paseo de 20 minutos','Fotos y video de cada visita']},
  {k:'noche',t:'Noches en tu casa',i:['La cuidadora duerme en tu casa, de 8 p. m. a 8 a. m.','Cena y desayuno para tu mascota','Compañía para gatos que no se quedan solos']},
  {k:'paseo',t:'Paseos',i:['Por horas, en el horario que elijas','Para perros, saliendo desde tu casa','Se puede sumar a cualquier visita']}];
-$('#svc').innerHTML=svcs.map(s=>`<article><h3>${s.t}</h3><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn go" data-chat="${s.k}">Habla con Moni para cotizar</button></article>`).join('');
+$('#svc').innerHTML=svcs.map(s=>`<article><h3>${s.t}</h3><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn go" data-chat="${s.k}">Cotiza con Moni & Manu</button></article>`).join('');
 
 const revs=[['Mi gata Luna no come cuando la dejamos sola. Con las visitas comió todos los días y nos llegaba video.','Carolina, Verbenal'],['Manu le dio el medicamento a Toby a la hora exacta. Volvimos y estaba como si nada.','Andrés, Lijacá'],['La noche en casa fue clave: Simón es mayor y no le gusta estar solo de noche.','Paula, San Antonio']];
 $('#revs').innerHTML=revs.map(r=>`<div class="rev"><div class="st">★★★★★</div><p>${r[0]}</p><b>${r[1]}</b><span class="note">Reseña de ejemplo</span></div>`).join('');
@@ -402,7 +403,7 @@ function bill(){
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, subes el comprobante en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
  `<p class="note" style="margin-top:12px">Si cancelas, se devuelve el 70% del anticipo. Si cancelamos nosotras, el 100%.</p>`:'<p class="empty">Cuando elijas servicio y fechas, aquí ves cuánto pagas y qué incluye.</p>');st.tot=tot}
 function lead(){
- step(1);say('¡Hola! Soy Moni. Antes de cotizar, ¿cómo te llamas y cómo te contacto?');
+ step(1);say('¡Hola! Somos Moni y Manu. Antes de cotizar, ¿cómo te llamas y cómo te contactamos?');
  const f=document.createElement('form');f.className='form';
  f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name"><input id="lp" required type="tel" placeholder="Celular" autocomplete="tel"><input id="le" required type="email" placeholder="Correo" autocomplete="email"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
  f.onsubmit=e=>{e.preventDefault();st.name=$('#ln').value.trim();f.remove();say(esc(st.name),1);bill();service()};msgs.append(f)}
@@ -414,7 +415,7 @@ function service(){
 function pet(){
  step(3);say('¿Qué mascota es y cuántas son?');
  opts(['1 gato','2 gatos','1 perro','Gato y perro','Otro animal'],i=>{st.pets=[1,2,1,2,1][i];st.dog=i===2||i===3;
-  if(i===4)say('Con otros animales la reserva queda como solicitud: Moni la revisa y el valor puede cambiar.');dates()})}
+  if(i===4)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');dates()})}
 function dates(){
  step(4);const h=kinds[st.k][1];
  if(!st.date){const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);st.date=new Date(d.getFullYear(),d.getMonth(),d.getDate())}
@@ -424,7 +425,7 @@ function dates(){
   if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()})}
 function zone(){
  step(5);say('¿En qué barrio vives?');
- opts(['Verbenal','San Antonio','Tibabita','Lijacá','Balmoral Norte','La Uribe','Otro barrio'],i=>{if(i===6){say('Puede que estés fuera de la zona. Sigamos y, antes de cobrarte, Moni revisa tu dirección y te confirma.')}vac()})}
+ opts(['Verbenal','San Antonio','Tibabita','Lijacá','Balmoral Norte','La Uribe','Otro barrio'],i=>{if(i===6){say('Puede que estés fuera de la zona. Sigamos y, antes de cobrarte, revisamos tu dirección y te confirmamos.')}vac()})}
 function vac(){
  step(6);say('¿Sus vacunas están al día?');
  opts(['Sí, al día','No estoy seguro'],i=>{if(i)say('Tranquilo, te asesoramos y te acompañamos para ponerlas antes del servicio.');finish()})}
