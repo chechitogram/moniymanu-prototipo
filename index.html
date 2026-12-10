@@ -79,6 +79,16 @@ nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}nav a{text-decoration:
 .day.free{background:var(--plum2);color:var(--plum);cursor:pointer}.day.free:hover{background:var(--plum);color:#fff}
 .day.full{text-decoration:line-through;opacity:.5}
 .day.sel{background:var(--terra)!important;color:#fff!important}
+.pick{background:#fff;border:1px solid var(--line,#eee);border-radius:16px;padding:12px;margin:6px 0;max-width:340px;align-self:flex-start;width:100%}
+.pick .ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:8px;text-transform:capitalize}
+.pick .ph button{border:0;background:var(--plum2);color:var(--plum);border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.pick .ph button:disabled{opacity:.3;cursor:default}
+.pick .pg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pick .pg b{font-size:11px;text-align:center;color:var(--soft)}
+.pick .day{font-size:14px;border-radius:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pick .day:disabled{opacity:.3;cursor:default}
+.pick .pn{font-size:13px;margin:8px 0;color:var(--soft)}
+.pick .btn{width:100%}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--soft)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .side{display:flex;flex-direction:column;gap:14px}
@@ -395,6 +405,12 @@ const st={};const msgs=$('#msgs');
 const say=(h,me)=>{const d=document.createElement('div');d.className='m'+(me?' me':'');d.innerHTML=h;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;return d};
 const opts=(list,fn)=>{const d=document.createElement('div');d.className='opts';d.innerHTML=list.map((o,i)=>`<button class="chip" data-i="${i}">${o}</button>`).join('');d.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;d.remove();say(esc(list[b.dataset.i]),1);fn(+b.dataset.i)};msgs.append(d);msgs.scrollTop=msgs.scrollHeight};
 const step=n=>[...$('#flow').children].forEach((li,i)=>{li.className=i<n-1?'done':i===n-1?'now':''});
+const isoK=d=>d.getFullYear()*1e4+d.getMonth()*100+d.getDate();
+const runOf=ds=>{let best=0,cur=0;ds.forEach((d,i)=>{cur=i&&Math.round((d-ds[i-1])/864e5)===1?cur+1:1;best=Math.max(best,cur)});return best};
+function whenTxt(wd){if(!st.date)return '';const f=(d,o)=>d.toLocaleDateString('es-CO',o);const ds=st.days;
+ if(ds&&ds.length>1&&runOf(ds)<ds.length){const g=[];ds.forEach(d=>{const m=f(d,{month:'long'});const l=g[g.length-1];if(l&&l.m===m)l.n.push(d.getDate());else g.push({m,n:[d.getDate()]})});
+  const y=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:''+a[0];return 'los días '+y(g.map(x=>y(x.n)+' de '+x.m))}
+ const o=wd?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'long'};if(!wd&&st.end&&isoK(st.end)!==isoK(st.date)&&st.end.getMonth()===st.date.getMonth())return 'del '+st.date.getDate()+' al '+f(st.end,o);return 'del '+f(st.date,o)+(st.end&&isoK(st.end)!==isoK(st.date)?' al '+f(st.end,o):'')}
 function bill(){
  const L=[];const pets=+st.pets||1,ex=pets-1;
  /* mascota adicional: se suma por dentro al valor de cada visita o noche, no se muestra aparte */
@@ -404,11 +420,11 @@ function bill(){
  if(st.vis)L.push([`Visitas${tag}: ${st.vis} × ${money(uv)}`,st.vis*uv]);
  if(st.noc)L.push([`Noches en casa${tag}: ${st.noc} × ${money(un)}`,st.noc*un]);
  if(st.pas)L.push([`Horas de paseo: ${st.pas} × ${money(P.paseo)}`,st.pas*P.paseo]);
- const base=L.reduce((a,b)=>a+b[1],0);const days=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);let tot=base;
+ const base=L.reduce((a,b)=>a+b[1],0);const tdays=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);const days=st.streak||tdays;let tot=base;/* promos solo por días seguidos */
  if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción Viaje largo: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción Viaje largo: ${lab} gratis`,-u]);tot=base-u}}
- else if(days>=5){const dc=Math.round(base*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
+ else if(days>=5){const u5=st.vis?uv:st.noc?un:P.paseo;const dc=Math.round((days<tdays?days*u5:base)*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
- $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end&&(st.vis||st.noc||st.pas)?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):''):'Se arma mientras conversas'}</p>`+
+ $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt():st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
  `<div class="row sub"><span>Lo que recibe la cuidadora</span><span>${money(tot*(1-PLAT))}</span></div><div class="row sub"><span>Tarifa de plataforma y desplazamiento (15%)</span><span>${money(tot*PLAT)}</span></div><div class="row sub"><span>IVA</span><span>No aplica</span></div>`+
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, comprobante por WhatsApp en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
@@ -451,18 +467,24 @@ function dates(){
  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,fmt=d=>d.toLocaleDateString('es-CO',{day:'numeric',month:'long'});
  const set=(n)=>{st.vis=st.noc=st.pas=0;if(st.k==='visita')st.vis=n;if(st.k==='noche')st.noc=n;if(st.k==='paseo')st.pas=n;bill();
   if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()};
- say(st.urg?`Con la reserva urgente empezamos <b>hoy mismo</b>, en menos de 1 hora. ¿Por cuántos días? También puedes elegir tus fechas.`:`Te propongo empezar el ${fmt(st.date)} (mínimo ${h} horas de anticipación). ¿Cuántos días te vas? También puedes elegir tus fechas.`);
- opts(['3 días','5 días (10% menos)','7 días (+1 gratis)','Elegir mis fechas'],i=>{
-  if(i<3){const n=[3,5,7][i];st.end=new Date(st.date);st.end.setDate(st.end.getDate()+(st.k==='noche'?n:n-1));set(n);return}
-  const f=document.createElement('form');f.className='form';
-  f.innerHTML=`<label style="flex-direction:column">Fecha de inicio<input type="date" id="d1" required min="${iso(minD)}" value="${iso(st.date<minD?minD:st.date)}" style="width:100%;height:auto"></label><label style="flex-direction:column">Fecha final<input type="date" id="d2" required min="${iso(st.date<minD?minD:st.date)}" style="width:100%;height:auto"></label><p class="note" id="dn">${st.k==='noche'?'Cuenta las noches entre las dos fechas.':'Cuenta todos los días, incluidos el primero y el último.'}</p><button class="btn go">Usar estas fechas</button>`;
-  const d1=f.querySelector('#d1'),d2=f.querySelector('#d2'),dn=f.querySelector('#dn');
-  const parse=v=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
-  const cnt=()=>{if(!d1.value||!d2.value)return 0;const x=Math.round((parse(d2.value)-parse(d1.value))/864e5);return st.k==='noche'?x:x+1};
-  d1.onchange=()=>{d2.min=d1.value;if(d2.value&&d2.value<d1.value)d2.value=d1.value;upd()};
-  const upd=()=>{const n=cnt();if(n>0)dn.textContent=`${n} ${st.k==='noche'?(n>1?'noches':'noche'):(n>1?'días':'día')}${n>=7?' · el 8º va gratis':n>=5?' · 10% menos':''}`};d2.onchange=upd;
-  f.onsubmit=e=>{e.preventDefault();const n=cnt();if(n<1){dn.textContent=st.k==='noche'?'La fecha final debe ser al menos un día después.':'Revisa las fechas.';return}
-   st.date=parse(d1.value);st.end=parse(d2.value);f.remove();say(`Del ${fmt(st.date)} al ${fmt(st.end)}`,1);say(`Perfecto: ${n} ${st.k==='noche'?'noches':'días'}.`);set(n)};
+ say(st.urg?`Con la reserva urgente empezamos <b>hoy mismo</b>, en menos de 1 hora. ¿Por cuántos días? También puedes tocar en el calendario los días exactos.`:`Te propongo empezar el ${fmt(st.date)} (mínimo ${h} horas de anticipación). ¿Cuántos días te vas? También puedes tocar en el calendario los días exactos, aunque no sean seguidos.`);
+ opts(['3 días','5 días (10% menos)','7 días (+1 gratis)','📅 Elegir mis días'],i=>{
+  if(i<3){const n=[3,5,7][i];st.days=null;st.streak=0;st.end=new Date(st.date);st.end.setDate(st.end.getDate()+(st.k==='noche'?n:n-1));set(n);return}
+  const noche=st.k==='noche',un1=noche?['noche','noches']:['día','días'],sel=new Map();
+  const f=document.createElement('div');f.className='pick';let vm=new Date(minD.getFullYear(),minD.getMonth(),1);
+  const maxM=new Date(minD.getFullYear(),minD.getMonth()+3,1);
+  const sorted=()=>[...sel.values()].sort((x,y)=>x-y);
+  const hint=()=>{const ds=sorted(),n=ds.length,r=runOf(ds);if(!n)return noche?'Toca cada noche que necesitas. Pueden ser noches sueltas.':'Toca cada día que necesitas. Pueden ser días sueltos.';
+   return `<b>${n} ${n>1?un1[1]:un1[0]}</b>${r>=7?' · '+(r>=8?'el 8º seguido va gratis':'con '+r+' seguidos te regalamos el 8º'):r>=5?' · 10% menos por '+r+' seguidos':n>=5?' · las promociones aplican a días seguidos':''}`};
+  const paint=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+   let h=`<div class="ph"><button type="button" data-nav="-1" ${vm<=new Date(minD.getFullYear(),minD.getMonth(),1)?'disabled':''} aria-label="Mes anterior">‹</button><span>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</span><button type="button" data-nav="1" ${vm>=maxM?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="pg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`+'<span></span>'.repeat(first);
+   for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),ok=dt>=minD&&free(dt);h+=`<button type="button" class="day ${ok?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${ok?'':'disabled'}>${d}</button>`}
+   f.innerHTML=h+`</div><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${sel.size?'':'disabled'}>Usar estos ${noche?'noches':'días'}</button>`.replace('estos noches','estas noches')};
+  f.onclick=e=>{const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){vm=new Date(vm.getFullYear(),vm.getMonth()+ +nv.dataset.nav,1);paint();return}
+   const dy=e.target.closest('.day');if(dy&&!dy.disabled){const k=+dy.dataset.k;if(sel.has(k))sel.delete(k);else sel.set(k,new Date(vm.getFullYear(),vm.getMonth(),+dy.dataset.d));paint();return}
+   if(e.target.closest('[data-ok]')&&sel.size){const ds=sorted(),n=ds.length;st.days=ds;st.streak=runOf(ds);st.date=ds[0];st.end=new Date(ds[n-1]);if(noche&&st.streak===n)st.end.setDate(st.end.getDate()+1);
+    f.remove();say(whenTxt(),1);say(`Perfecto: ${n} ${n>1?un1[1]:un1[0]}${st.streak<n?' (no todos seguidos, sin problema)':''}.`);set(n)}};
+  paint();
   msgs.append(f);msgs.scrollTop=msgs.scrollHeight})}
 function zone(){
  step(5);say('¿En qué barrio vives?');
@@ -483,11 +505,11 @@ function urgentCheck(){
  d.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;d.remove();
   if(b.dataset.r==='0'){st.urgOk=true;st.who='Manu';say('¡Buenas noticias! <b>Manu</b> puede ir en menos de 1 hora. Ahora sí, reservemos.');reserve()}
   else{st.urg=false;bill();say('Lo sentimos, en este momento ninguna cuidadora puede ir en menos de 1 hora, así que <b>no te cobramos el adicional</b>. ¿Quieres programarla como una reserva normal?');
-   opts(['Sí, programarla','No, gracias'],j=>{if(j){say('Entendido. Si cambias de idea, aquí estamos.');return}st.date=null;st.end=null;dates()})}};
+   opts(['Sí, programarla','No, gracias'],j=>{if(j){say('Entendido. Si cambias de idea, aquí estamos.');return}st.date=null;st.end=null;st.days=null;st.streak=0;dates()})}};
  msgs.append(d);msgs.scrollTop=msgs.scrollHeight}
 function reserve(){
-  const code='MM-'+String(Math.floor(1000+Math.random()*9000));st.res={code,ant:st.tot/2,desc:(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`)+' del '+st.date.toLocaleDateString('es-CO',{day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):'')};const lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
-  const fecha='del '+st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(st.end?' al '+st.end.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):''),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
+  const code='MM-'+String(Math.floor(1000+Math.random()*9000));st.res={code,ant:st.tot/2,desc:(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`)+' '+whenTxt()};const lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const fecha=whenTxt(1),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
   const des=st.L.map(l=>`• ${l[0]}: ${l[1]<0?'−'+money(-l[1]):money(l[1])}`).join('\n');
   say(`¡Reservado por 1 hora! Tu código es <b>${code}</b>. Envía ${money(st.tot/2)} al Nequi de Moni & Manu y luego toca el botón para mandarnos el comprobante por WhatsApp antes de las ${hh}.`);
   const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
