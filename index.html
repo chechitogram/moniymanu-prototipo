@@ -20,6 +20,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.brand b{font-family:Nunito,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.08;margin:0}
+h2.big{font-size:clamp(38px,6vw,64px)}
 h1 .pet{font-style:normal;color:var(--terra)}
 h1{font-weight:900;font-size:clamp(36px,5.4vw,58px);text-wrap:balance;color:var(--plum)}
 h2{font-weight:900;font-size:clamp(28px,3.4vw,40px);color:var(--plum);margin-bottom:10px}
@@ -148,7 +149,7 @@ footer a{color:#fff}
 .row.ant{background:var(--plum2);border-radius:10px;padding:10px;border:0;margin-top:10px}
 .empty{color:var(--soft);padding:30px 0;text-align:center}
 @media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr);grid-template-rows:560px auto;height:auto}.conv{border-right:0}.bill{border-top:2px solid var(--plum)}}
-.fab{display:flex;align-items:center;gap:10px;padding:0 20px 0 6px;min-height:58px;font-size:17px}
+.fab{display:flex;align-items:center;gap:12px;padding:0 26px 0 8px;min-height:68px;font-size:20px}
 .faces{display:flex;flex:none}.faces img{width:40px;height:40px;border-radius:50%;border:2px solid #fff;object-fit:cover}.faces img+img{margin-left:-14px}
 .fab .faces img{width:44px;height:44px}
 .fab::after{content:"";position:absolute;left:68px;top:8px;width:12px;height:12px;border-radius:50%;background:#3fbf6f;border:2px solid #fff}
@@ -197,50 +198,7 @@ footer a{color:#fff}
   </div>
 </div></section>
 
-<section class="band" id="disponibilidad"><div class="wrap">
-  <h2>Agenda</h2>
-  <p class="lead" style="margin-bottom:18px">Elige el servicio y toca un día libre para empezar tu reserva.</p>
-  <div class="cal">
-    <div class="month" id="month">
-      <div class="mh"><button id="pm" aria-label="Mes anterior">‹</button><b id="mt"></b><button id="nm" aria-label="Mes siguiente">›</button></div>
-      <div class="grid7" id="cg"></div>
-      <div class="legend cli"><span><i style="background:var(--plum2)"></i>Disponible</span><span><i style="background:var(--line)"></i>Lleno o sin la anticipación mínima</span></div><div class="legend int"><span><i style="background:var(--plum)"></i>Libre Manu</span><span><i style="background:var(--moni)"></i>Libre Moni</span><span><i style="background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%)"></i>Libres las dos</span></div>
-    </div>
-    <div class="side">
-      <div class="box"><b>¿Qué necesitas?</b><div class="seg" id="kind"></div><p class="note" id="rule" style="margin-top:10px"></p></div>
-      <div class="box admin"><b>Vista interna (solo demo)</b><p class="note">El cliente no ve esto. Prende o apaga la agenda de cada una. Un día sale libre si al menos una agenda prendida tiene espacio.</p><div id="carers"></div><label class="tog" style="border-top:1px solid var(--line);margin-top:6px">Ver días por cuidadora<input type="checkbox" id="byc" checked></label></div>
-    </div>
-  </div>
-</div></section>
 
-<section class="band" id="chatsec" style="background:var(--plum2)"><div class="wrap">
-  <h2>Habla con Moni & Manu</h2>
-  <p class="lead">Un solo chat con las dos. Nuestra asistente te responde al instante, a cualquier hora, y te arma la factura mientras conversan. Moni y Manu ven la conversación y entran en persona cuando hace falta.</p>
-  <ol class="flow" id="flow"><li>Tus datos</li><li>Servicio</li><li>Mascota</li><li>Fechas</li><li>Barrio</li><li>Vacunas</li><li>Factura y pago</li></ol>
-  <div class="chatgrid">
-    <div class="panel" id="chat" aria-label="Chat con Moni y Manu">
-      <div class="conv">
-        <div class="ch"><span class="faces"><img src="moni-cara.jpg" alt=""><img src="manu-cara.jpg" alt=""></span><div><b>Moni & Manu</b><small>En línea · te ayudamos a cotizar y reservar</small></div></div>
-        <div class="msgs" id="msgs" aria-live="polite"></div>
-        <div class="urg"><span>¿Es una urgencia con tu mascota?</span><button id="urgent">Es urgente</button></div>
-      </div>
-      <aside class="bill" id="bill"></aside>
-    </div>
-    <aside class="rules">
-      <h3>Reglas de la reserva</h3>
-      <ul>
-        <li><b>Anticipación:</b> noches 48 h, visitas 24 h y paseos 12 h.</li>
-        <li><b>Anticipo:</b> 50% por Nequi. El saldo, el día del servicio.</li>
-        <li><b>Comprobante:</b> lo envías por WhatsApp con el botón del final del chat, dentro de 1 hora; si no, la reserva se libera.</li>
-        <li><b>Verificación:</b> máximo 3 horas. Luego te confirmamos quién te cuida, con foto y teléfono.</li>
-        <li><b>Cancelación:</b> si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
-        <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
-        <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
-        <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
-      </ul>
-    </aside>
-  </div>
-</div></section>
 
 <section class="band" id="servicios"><div class="wrap">
   <h2>Servicios</h2>
@@ -255,7 +213,7 @@ footer a{color:#fff}
 </div></section>
 
 
-<section class="band" id="equipo" style="background:var(--plum2)"><div class="wrap">
+<section class="band" id="equipo"><div class="wrap">
   <h2>Quiénes te cuidan</h2>
   <p class="lead" style="margin-bottom:18px">Perfiles en borrador, para completar con ellas.</p>
   <div class="team">
@@ -274,10 +232,15 @@ footer a{color:#fff}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" style="background:var(--plum2)"><div class="wrap">
   <h2>Lo que dicen</h2>
   <p class="note" style="margin-bottom:16px">Reseñas de ejemplo para el prototipo. Se reemplazan por reseñas reales antes de publicar.</p>
   <div class="revs" id="revs"></div>
+</div></section>
+
+<section class="band" id="preguntas"><div class="wrap" style="max-width:860px">
+  <h2>Preguntas frecuentes</h2>
+  <div id="faq" style="margin-top:16px"></div>
 </div></section>
 
 <section class="band" style="background:var(--plum2)"><div class="wrap zone">
@@ -310,10 +273,51 @@ footer a{color:#fff}
   </svg></div>
 </div></section>
 
-<section class="band" id="preguntas"><div class="wrap" style="max-width:860px">
-  <h2>Preguntas frecuentes</h2>
-  <div id="faq" style="margin-top:16px"></div>
+<section class="band" id="disponibilidad" style="padding-bottom:0"><div class="wrap">
+  <h2>Agenda</h2>
+  <p class="lead" style="margin-bottom:18px">Elige el servicio y toca un día libre para empezar tu reserva.</p>
+  <div class="cal">
+    <div class="month" id="month">
+      <div class="mh"><button id="pm" aria-label="Mes anterior">‹</button><b id="mt"></b><button id="nm" aria-label="Mes siguiente">›</button></div>
+      <div class="grid7" id="cg"></div>
+      <div class="legend cli"><span><i style="background:var(--plum2)"></i>Disponible</span><span><i style="background:var(--line)"></i>Lleno o sin la anticipación mínima</span></div><div class="legend int"><span><i style="background:var(--plum)"></i>Libre Manu</span><span><i style="background:var(--moni)"></i>Libre Moni</span><span><i style="background:linear-gradient(135deg,var(--plum) 50%,var(--moni) 50%)"></i>Libres las dos</span></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>¿Qué necesitas?</b><div class="seg" id="kind"></div><p class="note" id="rule" style="margin-top:10px"></p></div>
+      <div class="box admin"><b>Vista interna (solo demo)</b><p class="note">El cliente no ve esto. Prende o apaga la agenda de cada una. Un día sale libre si al menos una agenda prendida tiene espacio.</p><div id="carers"></div><label class="tog" style="border-top:1px solid var(--line);margin-top:6px">Ver días por cuidadora<input type="checkbox" id="byc" checked></label></div>
+    </div>
+  </div>
 </div></section>
+
+<section class="band" id="chatsec"><div class="wrap">
+  <h2 class="big">Habla con Moni & Manu</h2>
+  <p class="lead">Un solo chat con las dos. Nuestra asistente te responde al instante, a cualquier hora, y te arma la factura mientras conversan. Moni y Manu ven la conversación y entran en persona cuando hace falta.</p>
+  <ol class="flow" id="flow"><li>Tus datos</li><li>Servicio</li><li>Mascota</li><li>Fechas</li><li>Barrio</li><li>Vacunas</li><li>Factura y pago</li></ol>
+  <div class="chatgrid">
+    <div class="panel" id="chat" aria-label="Chat con Moni y Manu">
+      <div class="conv">
+        <div class="ch"><span class="faces"><img src="moni-cara.jpg" alt=""><img src="manu-cara.jpg" alt=""></span><div><b>Moni & Manu</b><small>En línea · te ayudamos a cotizar y reservar</small></div></div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="urg"><span>¿Es una urgencia con tu mascota?</span><button id="urgent">Es urgente</button></div>
+      </div>
+      <aside class="bill" id="bill"></aside>
+    </div>
+    <aside class="rules">
+      <h3>Reglas de la reserva</h3>
+      <ul>
+        <li><b>Anticipación:</b> noches 48 h, visitas 24 h y paseos 12 h.</li>
+        <li><b>Anticipo:</b> 50% por Nequi. El saldo, el día del servicio.</li>
+        <li><b>Comprobante:</b> lo envías por WhatsApp con el botón del final del chat, dentro de 1 hora; si no, la reserva se libera.</li>
+        <li><b>Verificación:</b> máximo 3 horas. Luego te confirmamos quién te cuida, con foto y teléfono.</li>
+        <li><b>Cancelación:</b> si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
+        <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
+        <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
+        <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
+      </ul>
+    </aside>
+  </div>
+</div></section>
+
 </main>
 
 <footer class="band"><div class="wrap foot">
