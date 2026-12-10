@@ -431,10 +431,10 @@ function pet(){
   st.pets=[1,2,3,4,1,2,3,4,2,1][i];st.dog=i>=4&&i<=8;
   if(i===9)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
   if(i===3||i===7||i===8){say('¿Cuántos son en total?');
-   const base=i===8?2:4,C=Array.from({length:11-base},(_,k)=>String(base+k));
+   const base=i===8?2:4,C=Array.from({length:7-base},(_,k)=>String(base+k));
    opts(C,j=>{st.pets=base+j;if(st.pets>6){needBoth=true;draw();say('Con más de 6 mascotas la reserva queda como solicitud: revisamos cuántas cuidadoras se necesitan y te confirmamos el valor antes de cobrarte.')}else both();petNames()});return}
   petNames()});
- const note=document.createElement('p');note.className='note';note.style.margin='-4px 0 0 4px';note.textContent='Cada cuidadora atiende máximo 3 mascotas. Con más de 3 van las dos.';msgs.append(note);msgs.scrollTop=msgs.scrollHeight}
+ const note=document.createElement('p');note.className='note';note.style.margin='-4px 0 0 4px';note.textContent='Cada cuidadora atiende máximo 3 mascotas. Con más de 3 van las dos. Por ahora atendemos hasta 6 mascotas por hogar.';msgs.append(note);msgs.scrollTop=msgs.scrollHeight}
 function petNames(){
  const n=Math.min(st.pets||1,10);
  say(n>1?`¿Cómo se llaman?`:`¿Cómo se llama?`);
