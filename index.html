@@ -367,7 +367,7 @@ const kinds={visita:['Visita',24],noche:['Noche en casa',48],paseo:['Paseo',12]}
 const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30],nbusy:[3,5,6,12,13,14,17,19,20,21,24,25,30],tbusy:[15,18,27]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31],nbusy:[2,8,9,14,15,16,17,21,22,23,24,25,31],tbusy:[11,18,29]}];
 /* Agenda real: hoja "Agenda · Moni & Manu" publicada en la web como CSV (pestaña Agenda).
    Pega aquí el enlace de "Publicar en la web". Mientras esté vacío, se usan los días de ejemplo. */
-const AGENDA_CSV='';
+const AGENDA_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vSFAI6qDScGvEfiFYYoDxLA_Az_1GTFxmi_CQ8yE0JQ_tc5LRRsLflfjcbhMyj1P2rFrccPlwHHzQbh/pub?gid=931897028&single=true&output=csv';
 let AG=null;/* {active:{Manu:true}, days:{'2026-12-11':{Manu:{dia:'Libre',noche:'Libre'}}}} */
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>r.text()).then(t=>{
