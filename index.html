@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moni &amp; Manu · Cuidado en Casa (prototipo)</title>
-<meta name="claude:search" content="Prototipo de la página de reservas de Moni & Manu, Cuidado en Casa: cuidado de gatos y otras mascotas a domicilio. Tiene carrusel de promociones, servicios sin precio, calendario de disponibilidad, perfiles de las cuidadoras, preguntas frecuentes y un chat que cotiza y arma una factura con el anticipo. Estilo cálido en morado y terracota, como una landing de servicio local.">
+<title>Moni &amp; Manu · Cuidado en Casa · Cuidado de gatos y mascotas en tu casa, norte de Bogotá</title>
+<meta name="description" content="Moni &amp; Manu cuidan a tus gatos y mascotas en tu propia casa, en el norte de Usaquén, Bogotá: visitas, paseos y noches. Cotiza y reserva en el chat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="color-scheme" content="light"><meta name="format-detection" content="telephone=no">
@@ -175,7 +175,6 @@ footer a{color:#fff}
 </style>
 </head>
 <body>
-<div class="demo">Prototipo de prueba</div>
 <header><div class="bar">
   <a class="brand" href="#inicio"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg><span><b>Moni & Manu</b><small>Cuidado en Casa</small></span></a>
   <nav><a href="#servicios">Servicios</a><a href="#promos">Promociones</a><a href="#chatsec">Habla con Moni & Manu</a><a href="#equipo">Quiénes</a><a href="#preguntas">Preguntas</a></nav>
@@ -246,10 +245,11 @@ footer a{color:#fff}
   </div>
 </div></section>
 
+<!-- Reseñas: se publican cuando lleguen las de clientes reales. Para mostrarlas, llenar revs y quitar el comentario.
 <section class="band" style="background:var(--plum2)"><div class="wrap">
   <h2>Lo que dicen</h2>
   <div class="revs" id="revs"></div>
-</div></section>
+</div></section> -->
 
 
 <section class="band" style="background:var(--plum2)"><div class="wrap zone">
@@ -344,8 +344,8 @@ const svcs=[
  {k:'paseo',t:'Paseos',i:['Por horas, en el horario que elijas','Para perros, saliendo desde tu casa','Se puede sumar a cualquier visita']}];
 $('#svc').innerHTML=svcs.map(s=>`<article><h3>${s.t}</h3><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn go" data-chat="${s.k}">Cotiza con Moni & Manu</button></article>`).join('');
 
-const revs=[['Mi gata Luna no come cuando la dejamos sola. Con las visitas comió todos los días y nos llegaba video.','Carolina, Verbenal'],['Manu le dio el medicamento a Toby a la hora exacta. Volvimos y estaba como si nada.','Andrés, Lijacá'],['La noche en casa fue clave: Simón es mayor y no le gusta estar solo de noche.','Paula, San Antonio']];
-$('#revs').innerHTML=revs.map(r=>`<div class="rev"><div class="st">★★★★★</div><p>${r[0]}</p><b>${r[1]}</b></div>`).join('');
+const revs=[];/* reseñas reales de clientes: ['texto','Nombre, barrio'] */
+if($('#revs'))$('#revs').innerHTML=revs.map(r=>`<div class="rev"><div class="st">★★★★★</div><p>${r[0]}</p><b>${r[1]}</b></div>`).join('');
 
 const faq=[
  ['¿Dónde cuidan a mi mascota?','Siempre en tu casa, en el norte de Usaquén (calle 170 a 193, entre la Autopista y la carrera 7). No la llevamos a ningún otro lugar.'],
