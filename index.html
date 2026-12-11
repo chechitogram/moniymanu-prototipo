@@ -327,7 +327,7 @@ footer a{color:#fff}
 
 <script>
 {
-const P={visita:38000,noche:90000,paseo:15000,extra:10000,urg:50000},PLAT=.15,CANCEL_MAIL='cancelaciones@moniymanu.co'/* provisional */,VET_NUM='573163370487'/* veterinaria de confianza: por ahora Manuela */,WA_NUM='573132804948'/* número de prueba (Moni); cambiar por la línea de WhatsApp Business */;
+const P={visita:38000,noche:90000,paseo:15000,extra:10000,urg:50000,nocturno:10000},PLAT=.15,CANCEL_MAIL='cancelaciones@moniymanu.co'/* provisional */,VET_NUM='573163370487'/* veterinaria de confianza: por ahora Manuela */,WA_NUM='573132804948'/* número de prueba (Moni); cambiar por la línea de WhatsApp Business */;
 const money=n=>'$'+Math.round(n).toLocaleString('es-CO');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -407,6 +407,8 @@ function bill(){
  const base=L.reduce((a,b)=>a+b[1],0);const tdays=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);const days=st.streak||tdays;let tot=base;/* promos solo por días seguidos */
  if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const u5=st.vis?uv:st.noc?un:P.paseo;const dc=Math.round((days<tdays?days*u5:base)*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
+ /* franja de noche (8 a 10 p. m.) en visitas y paseos: recargo por cada visita, o por cada hora si el servicio es paseo */
+ if(st.fr==='noche'&&st.k!=='noche'){const nu=st.vis||(st.k==='paseo'?st.pas:0);if(nu){L.push([`Recargo nocturno (8 a 10 p. m.): ${nu} × ${money(P.nocturno)}`,nu*P.nocturno]);tot+=nu*P.nocturno}}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
  $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt()+(st.fr&&!st.noc?', en la '+FR[st.fr]:''):st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
@@ -489,10 +491,10 @@ function promoAfterPets(){
   const minN=st.promo==='Semana tranquila'?5:7;calPick(minDate(),1,minN,n=>{setCount(n);promoAfterPets()});return}
  bill();
  if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()}
-const FR={manana:'mañana (8 a. m. a 12 m.)',tarde:'tarde (2 a 6 p. m.)'};
+const FR={manana:'mañana (8 a. m. a 12 m.)',tarde:'tarde (2 a 6 p. m.)',noche:'noche (8 a 10 p. m.)'};
 function franja(cb){if(st.k==='noche'||st.fr){cb();return}
  say(st.k==='paseo'?'¿En qué franja prefieres los paseos?':'¿En qué franja prefieres las visitas?');
- opts(['Mañana (8 a. m. a 12 m.)','Tarde (2 a 6 p. m.)'],i=>{st.fr=i?'tarde':'manana';bill();cb()})}
+ opts(['Mañana (8 a. m. a 12 m.)','Tarde (2 a 6 p. m.)','Noche (8 a 10 p. m.), recargo de '+money(P.nocturno)],i=>{st.fr=['manana','tarde','noche'][i];bill();cb()})}
 function dates(){if(st.k!=='noche'&&!st.fr&&!st.urg){franja(dates);return}
  step(4);const h=st.urg?0:kinds[st.k][1];
  const minD=(()=>{const n=new Date();if(st.urg)return new Date(n.getFullYear(),n.getMonth(),n.getDate());const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
