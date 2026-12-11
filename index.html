@@ -320,7 +320,7 @@ footer a{color:#fff}
 <footer class="band"><div class="wrap foot">
   <div><div class="brand"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" style="--plum:#fff;--plum2:#7a4ba3"><use href="#logo"/></svg><span><b style="color:#fff">Moni & Manu</b><small style="color:#e6d6f2">Cuidado en Casa · Usaquén, Bogotá</small></span></div></div>
   <div><b>Contacto</b><p><a href="#chatsec">Habla con Moni & Manu en el chat</a></p><p>Instagram: @moni.y.manu</p></div>
-  <div><b>Legal</b><p><a href="#preguntas">Política de cancelación</a></p><p>Política de tratamiento de datos</p><p>Términos de la reserva</p></div>
+  <div><b>Legal</b><p><a href="#preguntas">Política de cancelación</a></p><p><a href="politica-datos.html">Política de tratamiento de datos</a></p><p>Términos de la reserva</p></div>
 </div></footer>
 
 <button class="btn go fab" data-chat=""><span class="faces"><img src="moni-cara.jpg" alt=""><img src="manu-cara.jpg" alt=""></span>Habla con Moni & Manu</button>
@@ -370,17 +370,18 @@ const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30],nbusy:[3,5,6,1
 const AGENDA_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vSFAI6qDScGvEfiFYYoDxLA_Az_1GTFxmi_CQ8yE0JQ_tc5LRRsLflfjcbhMyj1P2rFrccPlwHHzQbh/pub?gid=931897028&single=true&output=csv';
 let AG=null;/* {active:{Manu:true}, days:{'2026-12-11':{Manu:{dia:'Libre',noche:'Libre'}}}} */
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>r.text()).then(t=>{
+let AGfail=false;/* sin agenda no se muestran días de ejemplo: todo sale ocupado y se pide escribir */
+if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
  const rows=t.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));
  const cols=rows[0].slice(2).map((h,i)=>({i:i+2,name:h.replace(/\s*(ma[ñn]ana|tarde|noche)\s*$/i,'').trim(),slot:/noche/i.test(h)?'noche':/tarde/i.test(h)?'tarde':'manana'}));
  const ag={active:{},days:{}};cols.forEach(c=>{if(!(c.name in ag.active))ag.active[c.name]=/^(true|verdadero)$/i.test(rows[1][c.i]||'')});
  rows.slice(2).forEach(r=>{let k=r[0];const m=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)k=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   const o={};cols.forEach(c=>{(o[c.name]=o[c.name]||{})[c.slot]=r[c.i]});ag.days[k]=o});
- AG=ag}).catch(()=>{});
+ if(!Object.keys(ag.days).length)throw 0;AG=ag}).catch(()=>{AGfail=true});
 /* visitas y paseos miran la columna "día"; las noches, la columna "noche" */
 const curSlot=()=>st.k==='noche'?'noche':(st.fr||'dia');
 const okSlot=(get,slot)=>slot==='dia'?(okSlot(get,'manana')||okSlot(get,'tarde')):!/^ocupad/i.test(get(slot)||'');
-const who=(d,slot)=>{slot=slot||curSlot();if(AG){const day=AG.days[isoD(d)];if(!day)return[];
+const who=(d,slot)=>{slot=slot||curSlot();if(AGENDA_CSV&&!AG)return[];if(AG){const day=AG.days[isoD(d)];if(!day)return[];
   return Object.keys(AG.active).filter(n=>AG.active[n]&&day[n]&&okSlot(x=>day[n][x],slot))}
  const D=d.getDate();return carers.filter(c=>c.on&&okSlot(x=>(x==='noche'?c.nbusy:x==='tarde'?c.busy.concat(c.tbusy):c.busy).includes(D)?'Ocupada':'Libre',slot)).map(c=>c.n)};let needBoth=false;const freeS=(d,slot)=>who(d,slot).length>=(needBoth?2:1),free=d=>freeS(d);const draw=()=>{};
 
@@ -418,7 +419,7 @@ function bill(){
 function lead(){
  step(1);say('Antes de cotizar, ¿cómo te llamas y cómo te contactamos?');
  const f=document.createElement('form');f.className='form';
- f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]{2,40}" maxlength="40" data-v="name"><input id="lp" required type="tel" placeholder="Celular (10 dígitos, ej. 3001234567)" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="3[0-9]{9}" data-v="tel"><input id="le" required type="email" placeholder="Correo (ej. nombre@gmail.com)" autocomplete="email" pattern="[^@ ]+@[^@ ]+[.][A-Za-z]{2,}([.][A-Za-z]{2,})?" data-v="mail"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones.</label><button class="btn go">Seguir</button>`;
+ f.innerHTML=`<input id="ln" required placeholder="Nombre" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]{2,40}" maxlength="40" data-v="name"><input id="lp" required type="tel" placeholder="Celular (10 dígitos, ej. 3001234567)" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="3[0-9]{9}" data-v="tel"><input id="le" required type="email" placeholder="Correo (ej. nombre@gmail.com)" autocomplete="email" pattern="[^@ ]+@[^@ ]+[.][A-Za-z]{2,}([.][A-Za-z]{2,})?" data-v="mail"><label><input type="checkbox" id="lc" required>Autorizo el tratamiento de mis datos para cotizar y recibir promociones, según la <a href="politica-datos.html" target="_blank" rel="noopener">política de datos</a>.</label><button class="btn go">Seguir</button>`;
  f.onsubmit=e=>{e.preventDefault();st.name=$('#ln').value.trim();st.phone=$('#lp').value.trim();f.remove();say(esc(st.name),1);bill();service()};msgs.append(f)}
 function service(){
  if(st.k){if(st.promo)say(`Mucho gusto, ${esc(st.name)}.`);return pet()}
@@ -462,7 +463,7 @@ function calPick(minD,range,minN,done){
  const paint=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
   let h=`<div class="ph"><button type="button" data-nav="-1" ${vm<=new Date(minD.getFullYear(),minD.getMonth(),1)?'disabled':''} aria-label="Mes anterior">‹</button><span>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</span><button type="button" data-nav="1" ${vm>=maxM?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="pg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`+'<span></span>'.repeat(first);
   for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),o=ok(dt);const fut=dt>=minD,sm=fut&&freeS(dt,'manana'),stt=fut&&freeS(dt,'tarde'),sn=fut&&freeS(dt,'noche');h+=`<button type="button" class="day ${o?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${o?'':'disabled'} aria-label="${d}: mañana ${sm?'libre':'ocupada'}, tarde ${stt?'libre':'ocupada'}, noche ${sn?'libre':'ocupada'}">${d}${fut?`<span class="sn"><i class="${sm?'ok':''}">M</i><i class="${stt?'ok':''}">T</i><i class="${sn?'ok':''}">N</i></span>`:''}</button>`}
-  f.innerHTML=h+`</div><p class="pn" style="font-size:12px;margin:6px 0 0">M mañana · T tarde · N noche: verde libre, gris ocupado. Los días tachados no están disponibles: ni Moni ni Manu tienen libre ese espacio.</p><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
+  f.innerHTML=h+`</div><p class="pn" style="font-size:12px;margin:6px 0 0">M mañana · T tarde · N noche: verde libre, gris ocupado. Los días tachados no están disponibles: ni Moni ni Manu tienen libre ese espacio.</p>${AGENDA_CSV&&!AG?`<p class="pn" style="color:var(--terra);font-weight:700">${AGfail?'No pudimos cargar la agenda en este momento. Escríbenos por WhatsApp y te ayudamos a reservar.':'Cargando la agenda… vuelve a abrir el calendario en unos segundos.'}</p>`:''}<p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
  f.onclick=e=>{const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){vm=new Date(vm.getFullYear(),vm.getMonth()+ +nv.dataset.nav,1);paint();return}
   const dy=e.target.closest('.day');if(dy&&!dy.disabled){const k=+dy.dataset.k,dt=new Date(vm.getFullYear(),vm.getMonth(),+dy.dataset.d);warn='';
    if(!range){if(sel.has(k))sel.delete(k);else sel.set(k,dt)}
