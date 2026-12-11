@@ -407,8 +407,8 @@ function bill(){
  const base=L.reduce((a,b)=>a+b[1],0);const tdays=(st.vis||0)+(st.noc||0)||(st.k==='paseo'?st.pas:0);const days=st.streak||tdays;let tot=base;/* promos solo por días seguidos */
  if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const u5=st.vis?uv:st.noc?un:P.paseo;const dc=Math.round((days<tdays?days*u5:base)*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
- /* franja de noche (8 a 10 p. m.) en visitas y paseos: recargo por cada visita, o por cada hora si el servicio es paseo */
- if(st.fr==='noche'&&st.k!=='noche'){const nu=st.vis||(st.k==='paseo'?st.pas:0);if(nu){L.push([`Recargo nocturno (8 a 10 p. m.): ${nu} × ${money(P.nocturno)}`,nu*P.nocturno]);tot+=nu*P.nocturno}}
+ /* franja de noche (8 a 10 p. m.) en visitas y paseos: recargo una vez por franja (por visita, o por día de paseo sin importar las horas); las horas de paseo sumadas a una visita no pagan recargo aparte */
+ if(st.fr==='noche'&&st.k!=='noche'){const nu=st.vis||(st.k==='paseo'&&st.pas?((st.days&&st.days.length)||1):0);if(nu){L.push([`Recargo nocturno (8 a 10 p. m.): ${nu} × ${money(P.nocturno)}`,nu*P.nocturno]);tot+=nu*P.nocturno}}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
  $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt()+(st.fr&&!st.noc?', en la '+FR[st.fr]:''):st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
