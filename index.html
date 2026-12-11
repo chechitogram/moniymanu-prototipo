@@ -364,7 +364,18 @@ $('#faq').innerHTML=faq.map(f=>`<div class="qa"><b>${f[0]}</b><p>${f[1]}</p></di
    Aquí, días ocupados de ejemplo. */
 const kinds={visita:['Visita',24],noche:['Noche en casa',48],paseo:['Paseo',12]};
 const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31]}];
-const who=d=>carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n);let needBoth=false;const free=d=>who(d).length>=(needBoth?2:1);const draw=()=>{};
+/* Agenda real: hoja "Agenda · Moni & Manu" publicada en la web como CSV (pestaña Agenda).
+   Pega aquí el enlace de "Publicar en la web". Mientras esté vacío, se usan los días de ejemplo. */
+const AGENDA_CSV='';
+let AG=null;/* {active:{Manu:true,...}, days:{'2026-12-11':{Manu:'Libre',...}}} */
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>r.text()).then(t=>{
+ const rows=t.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));const H=rows[0],names=H.slice(2);
+ const ag={active:{},days:{}};names.forEach((n,i)=>ag.active[n]=/^(true|verdadero)$/i.test(rows[1][i+2]||''));
+ rows.slice(2).forEach(r=>{let k=r[0];const m=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)k=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;ag.days[k]={};names.forEach((n,i)=>ag.days[k][n]=r[i+2])});
+ AG=ag}).catch(()=>{});
+const who=d=>{if(AG){const day=AG.days[isoD(d)];if(!day)return[];return Object.keys(AG.active).filter(n=>AG.active[n]&&!/^ocupad/i.test(day[n]||''))}
+ return carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n)};let needBoth=false;const free=d=>who(d).length>=(needBoth?2:1);const draw=()=>{};
 
 /* chat + factura */
 const st={};const msgs=$('#msgs');
