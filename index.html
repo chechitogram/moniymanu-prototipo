@@ -133,10 +133,22 @@ footer a{color:#fff}
 .flow li::before{content:counter(f);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--plum2);color:var(--plum);font:900 13px Nunito}
 .flow li.done{color:var(--plum)}.flow li.done::before{content:'✓';background:var(--plum);color:#fff}
 .flow li.now{background:var(--plum);color:#fff;border-color:var(--plum)}.flow li.now::before{background:#fff;color:var(--plum)}
-.chatgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.chatgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start}
+.agside{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;position:sticky;top:84px}
+.agside h3{color:var(--plum);margin-bottom:2px}.agside .note{font-size:13px}
+.agm{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}.agm b{font-family:Nunito,sans-serif;color:var(--plum)}
+.agm button{border:0;background:var(--plum2);color:var(--plum);width:30px;height:30px;border-radius:50%;font-size:18px;font-weight:900;cursor:pointer}.agm button:disabled{opacity:.35;cursor:default}
+.agw,.agd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.agw{font-size:11px;font-weight:800;color:var(--soft)}
+.agd span{display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:8px;font-size:12px;font-weight:800;line-height:1.1;color:var(--ink)}
+.agd span.past{color:#c4b9c9}.agd span.none{text-decoration:line-through;color:#b3a7b8}.agd span.today{outline:2px solid var(--terra)}
+.agd small{display:flex;gap:1px;font-size:8.5px;font-weight:900}.agd small i,.agl i{font-style:normal;color:#c4b9c9}.agd small i.ok,.agl i.ok{color:#2e9b5b}
+.agl{margin:8px 0 4px}#agmsg:empty{display:none}#agmsg{color:var(--terra);font-weight:700;margin-bottom:8px}
+.rulesb{margin-top:26px}.rulesb h3{color:var(--plum);margin-bottom:12px;font-size:24px}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}@media(max-width:860px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.rc h4{margin:0 0 4px;font:800 16px Nunito,sans-serif;color:var(--plum)}.rc p{font-size:14.5px;color:var(--ink)}
 .rules{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
 .rules h3{color:var(--plum);margin-bottom:8px}.rules ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
-@media(max-width:980px){.chatgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.chatgrid{grid-template-columns:minmax(0,1fr)}.agside{position:static;max-width:420px;width:100%;margin:0 auto}}
 .panel{background:var(--bg);width:100%;height:640px;border-radius:24px;border:1px solid var(--line);box-shadow:0 12px 32px rgb(60 20 90/.12);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden}
 .conv{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
 .ch{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--plum);color:#fff}
@@ -295,21 +307,18 @@ footer a{color:#fff}
       </div>
       <aside class="bill" id="bill"></aside>
     </div>
-    <aside class="rules">
-      <h3>Reglas de la reserva</h3>
-      <ul>
-        <li><b>Anticipación:</b> noches 48 h, visitas 24 h y paseos 12 h.</li>
-        <li><b>Anticipo:</b> 50% por Nequi. El saldo, el día del servicio.</li>
-        <li><b>Comprobante:</b> lo envías por WhatsApp con el botón del final del chat, dentro de 1 hora; si no, la reserva se libera.</li>
-        <li><b>Verificación:</b> máximo 3 horas. Luego te confirmamos quién te cuida, con foto y teléfono.</li>
-        <li><b>Cancelación:</b> en este mismo chat, con tu código de reserva. Si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</li>
-        <li><b>Vacunas:</b> al día. Si falta alguna, te asesoramos antes del servicio.</li>
-        <li><b>Zona:</b> calle 170 a 193, entre la Autopista Norte y la carrera 7.</li>
-        <li><b>Reserva urgente:</b> +$50.000 y te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Se atiende por WhatsApp con el botón del chat: confirmamos en máximo 15 minutos qué cuidadora va y solo después te cobramos; si ninguna puede, no pagas el adicional.</li>
-        <li><b>Promociones:</b> 5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</li>
-      </ul>
+    <aside class="agside" aria-label="Disponibilidad de Moni y Manu">
+      <h3>Disponibilidad</h3>
+      <p class="note">Días y franjas con al menos una cuidadora libre.</p>
+      <div class="agm"><button type="button" data-agp aria-label="Mes anterior">‹</button><b id="agmt"></b><button type="button" data-agn aria-label="Mes siguiente">›</button></div>
+      <div class="agw"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="agd" id="agd"></div>
+      <p class="note agl"><i class="ok">M</i> mañana · <i class="ok">T</i> tarde · <i class="ok">N</i> noche<br>Verde libre, gris ocupado.</p>
+      <p class="note" id="agmsg"></p>
+      <button type="button" class="btn go" data-chat="" style="width:100%">Reservar en el chat</button>
     </aside>
   </div>
+  <div class="rulesb"><h3>Reglas de la reserva</h3><div class="rgrid"><div class="rc"><h4>Anticipación</h4><p>Noches 48 h, visitas 24 h y paseos 12 h.</p></div><div class="rc"><h4>Anticipo</h4><p>50% por Nequi. El saldo, el día del servicio.</p></div><div class="rc"><h4>Comprobante</h4><p>Lo envías por WhatsApp con el botón del final del chat, dentro de 1 hora; si no, la reserva se libera.</p></div><div class="rc"><h4>Verificación</h4><p>Máximo 3 horas. Luego te confirmamos quién te cuida, con foto y teléfono.</p></div><div class="rc"><h4>Cancelación</h4><p>En este mismo chat, con tu código de reserva. Si cancelas, devolvemos el 70% del anticipo; si cancelamos nosotras, el 100%.</p></div><div class="rc"><h4>Vacunas</h4><p>Al día. Si falta alguna, te asesoramos antes del servicio.</p></div><div class="rc"><h4>Zona</h4><p>Calle 170 a 193, entre la Autopista Norte y la carrera 7.</p></div><div class="rc"><h4>Reserva urgente</h4><p>+$50.000 y te atendemos en menos de 1 hora, sin esperar la anticipación mínima de un servicio programado (hasta 48 horas). Se atiende por WhatsApp con el botón del chat: confirmamos en máximo 15 minutos qué cuidadora va y solo después te cobramos; si ninguna puede, no pagas el adicional.</p></div><div class="rc"><h4>Promociones</h4><p>5 o 6 días seguidos, 10% menos; 7 o más, el 8º gratis. No se suman.</p></div></div></div>
 </div></section>
 
 <section class="band" id="preguntas" style="padding-top:28px;padding-bottom:28px"><div class="wrap" style="max-width:860px">
@@ -377,7 +386,7 @@ if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;ret
  const ag={active:{},days:{}};cols.forEach(c=>{if(!(c.name in ag.active))ag.active[c.name]=/^(true|verdadero)$/i.test(rows[1][c.i]||'')});
  rows.slice(2).forEach(r=>{let k=r[0];const m=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)k=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   const o={};cols.forEach(c=>{(o[c.name]=o[c.name]||{})[c.slot]=r[c.i]});ag.days[k]=o});
- if(!Object.keys(ag.days).length)throw 0;AG=ag}).catch(()=>{AGfail=true});
+ if(!Object.keys(ag.days).length)throw 0;AG=ag;agRender()}).catch(()=>{AGfail=true;agRender()});
 /* visitas y paseos miran la columna "día"; las noches, la columna "noche" */
 const curSlot=()=>st.k==='noche'?'noche':(st.fr||'dia');
 const okSlot=(get,slot)=>slot==='dia'?(okSlot(get,'manana')||okSlot(get,'tarde')):!/^ocupad/i.test(get(slot)||'');
@@ -385,6 +394,20 @@ const who=(d,slot)=>{slot=slot||curSlot();if(AGENDA_CSV&&!AG)return[];if(AG){con
   return Object.keys(AG.active).filter(n=>AG.active[n]&&day[n]&&okSlot(x=>day[n][x],slot))}
  const D=d.getDate();return carers.filter(c=>c.on&&okSlot(x=>(x==='noche'?c.nbusy:x==='tarde'?c.busy.concat(c.tbusy):c.busy).includes(D)?'Ocupada':'Libre',slot)).map(c=>c.n)};let needBoth=false;const freeS=(d,slot)=>who(d,slot).length>=(needBoth?2:1),free=d=>freeS(d);const draw=()=>{};
 
+
+/* agenda visible junto al chat: une las agendas de las cuidadoras activas */
+let agOff=0;const agStart=new Date();agStart.setHours(0,0,0,0);
+function agRender(){const box=$('#agd');if(!box)return;const y=agStart.getFullYear(),m=agStart.getMonth()+agOff,first=new Date(y,m,1),nd=new Date(y,m+1,0).getDate();
+ {const t=first.toLocaleDateString('es-CO',{month:'long',year:'numeric'});$('#agmt').textContent=t[0].toUpperCase()+t.slice(1)}$('[data-agp]').disabled=agOff<=0;$('[data-agn]').disabled=agOff>=3;
+ const wait=AGENDA_CSV&&!AG;$('#agmsg').textContent=wait?(AGfail?'No pudimos cargar la agenda. Escríbenos en el chat y te ayudamos.':'Cargando la agenda…'):'';
+ let h='<span></span>'.repeat((first.getDay()+6)%7);
+ for(let d=1;d<=nd;d++){const dt=new Date(first.getFullYear(),first.getMonth(),d),past=dt<agStart;
+  if(past||wait){h+=`<span class="past">${d}</span>`;continue}
+  const f=['manana','tarde','noche'].map(x=>who(dt,x).length>0);
+  h+=`<span class="${f.some(Boolean)?'':'none'}${+dt===+agStart?' today':''}" title="${d}: mañana ${f[0]?'libre':'ocupada'}, tarde ${f[1]?'libre':'ocupada'}, noche ${f[2]?'libre':'ocupada'}">${d}<small>${['M','T','N'].map((l,i)=>`<i class="${f[i]?'ok':''}">${l}</i>`).join('')}</small></span>`}
+ box.innerHTML=h}
+document.addEventListener('click',e=>{if(e.target.closest('[data-agp]')&&agOff>0){agOff--;agRender()}if(e.target.closest('[data-agn]')&&agOff<3){agOff++;agRender()}});
+agRender();
 /* chat + factura */
 const st={};const msgs=$('#msgs');
 const say=(h,me)=>{const d=document.createElement('div');d.className='m'+(me?' me':'');d.innerHTML=h;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;return d};
