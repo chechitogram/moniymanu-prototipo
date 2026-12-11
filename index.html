@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Prototipo de la página de reservas de Moni & Manu, Cuidado en Casa: cuidado de gatos y otras mascotas a domicilio. Tiene carrusel de promociones, servicios sin precio, calendario de disponibilidad, perfiles de las cuidadoras, preguntas frecuentes y un chat que cotiza y arma una factura con el anticipo. Estilo cálido en morado y terracota, como una landing de servicio local.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light"><meta name="format-detection" content="telephone=no">
 <style>
 /* VOICE everyday, warm and trustworthy: a neighbour's service, not a tech startup
    IDEA the KV poster of Moni & Manu turned into a page: cream paper, purple house-and-cat, photo circles
@@ -157,7 +157,7 @@ footer a{color:#fff}
 .bill{padding:18px;overflow-y:auto;background:var(--card)}
 .bill h3{color:var(--plum);margin-bottom:4px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
-.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.row>span:first-child{flex:1 1 auto;min-width:0}.row>span:last-child{flex:0 0 auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}#bill a[href^=tel]{color:inherit;text-decoration:none;font:inherit}
 .row.sub{color:var(--soft);font-size:14px;border:0;padding:2px 0 2px 12px}
 .row.tot{font:900 20px Nunito;border-bottom:2px solid var(--plum);color:var(--plum)}
 .row.ant{background:var(--plum2);border-radius:10px;padding:10px;border:0;margin-top:10px}
@@ -410,7 +410,7 @@ function bill(){
  /* franja de noche (8 a 10 p. m.) en visitas y paseos: recargo una vez por franja (por visita, o por día de paseo sin importar las horas); las horas de paseo sumadas a una visita no pagan recargo aparte */
  if(st.fr==='noche'&&st.k!=='noche'){const nu=st.vis||(st.k==='paseo'&&st.pas?((st.days&&st.days.length)||1):0);if(nu){L.push([`Recargo nocturno (8 a 10 p. m.): ${nu} × ${money(P.nocturno)}`,nu*P.nocturno]);tot+=nu*P.nocturno}}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
- $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt()+(st.fr&&!st.noc?', en la '+FR[st.fr]:''):st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
+ $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.length>1?st.petNames.slice(0,-1).join(', ')+' y '+st.petNames[st.petNames.length-1]:st.petNames[0]):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt()+(st.fr&&!st.noc?', en la '+FR[st.fr]:''):st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
  `<div class="row sub"><span>Lo que recibe la cuidadora</span><span>${money(tot*(1-PLAT))}</span></div><div class="row sub"><span>Tarifa de plataforma y desplazamiento (15%)</span><span>${money(tot*PLAT)}</span></div><div class="row sub"><span>IVA</span><span>No aplica</span></div>`+
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, comprobante por WhatsApp en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
