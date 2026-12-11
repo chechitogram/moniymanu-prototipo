@@ -87,7 +87,8 @@ nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}nav a{text-decoration:
 .pick .pg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .pick .pg b{font-size:11px;text-align:center;color:var(--soft)}
 .pick .day{font-size:14px;border-radius:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.pick .day:disabled{opacity:.3;cursor:default}
+.pick .day:disabled{opacity:.45;cursor:default}
+.pick .day{position:relative;flex-direction:column;line-height:1.1}.pick .sn{display:flex;gap:3px;font-size:11px;font-weight:900;text-decoration:none;margin-top:1px}.pick .sn i{font-style:normal;color:#b9adb9}.pick .sn i.ok{color:#2e9b5b}.pick .day.sel .sn i{color:#fff;opacity:.6}.pick .day.sel .sn i.ok{opacity:1}
 .pick .pn{font-size:13px;margin:8px 0;color:var(--soft)}
 .pick .btn{width:100%}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--soft)}
@@ -363,19 +364,23 @@ $('#faq').innerHTML=faq.map(f=>`<div class="qa"><b>${f[0]}</b><p>${f[1]}</p></di
    Un día queda ocupado si ella tiene un evento de todo el día. on = cuidadora activa (se prende/apaga en la hoja).
    Aquí, días ocupados de ejemplo. */
 const kinds={visita:['Visita',24],noche:['Noche en casa',48],paseo:['Paseo',12]};
-const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31]}];
+const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30],nbusy:[3,5,6,12,13,14,17,19,20,21,24,25,30]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31],nbusy:[2,8,9,14,15,16,17,21,22,23,24,25,31]}];
 /* Agenda real: hoja "Agenda · Moni & Manu" publicada en la web como CSV (pestaña Agenda).
    Pega aquí el enlace de "Publicar en la web". Mientras esté vacío, se usan los días de ejemplo. */
 const AGENDA_CSV='';
-let AG=null;/* {active:{Manu:true,...}, days:{'2026-12-11':{Manu:'Libre',...}}} */
+let AG=null;/* {active:{Manu:true}, days:{'2026-12-11':{Manu:{dia:'Libre',noche:'Libre'}}}} */
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>r.text()).then(t=>{
- const rows=t.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));const H=rows[0],names=H.slice(2);
- const ag={active:{},days:{}};names.forEach((n,i)=>ag.active[n]=/^(true|verdadero)$/i.test(rows[1][i+2]||''));
- rows.slice(2).forEach(r=>{let k=r[0];const m=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)k=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;ag.days[k]={};names.forEach((n,i)=>ag.days[k][n]=r[i+2])});
+ const rows=t.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));
+ const cols=rows[0].slice(2).map((h,i)=>({i:i+2,name:h.replace(/\s*(d[ií]a|noche)\s*$/i,'').trim(),slot:/noche/i.test(h)?'noche':'dia'}));
+ const ag={active:{},days:{}};cols.forEach(c=>{if(!(c.name in ag.active))ag.active[c.name]=/^(true|verdadero)$/i.test(rows[1][c.i]||'')});
+ rows.slice(2).forEach(r=>{let k=r[0];const m=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)k=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  const o={};cols.forEach(c=>{(o[c.name]=o[c.name]||{})[c.slot]=r[c.i]});ag.days[k]=o});
  AG=ag}).catch(()=>{});
-const who=d=>{if(AG){const day=AG.days[isoD(d)];if(!day)return[];return Object.keys(AG.active).filter(n=>AG.active[n]&&!/^ocupad/i.test(day[n]||''))}
- return carers.filter(c=>c.on&&!c.busy.includes(d.getDate())).map(c=>c.n)};let needBoth=false;const free=d=>who(d).length>=(needBoth?2:1);const draw=()=>{};
+/* visitas y paseos miran la columna "día"; las noches, la columna "noche" */
+const who=(d,slot)=>{slot=slot||(st.k==='noche'?'noche':'dia');if(AG){const day=AG.days[isoD(d)];if(!day)return[];
+  return Object.keys(AG.active).filter(n=>AG.active[n]&&day[n]&&!/^ocupad/i.test(day[n][slot]||''))}
+ return carers.filter(c=>c.on&&!(slot==='noche'?c.nbusy:c.busy).includes(d.getDate())).map(c=>c.n)};let needBoth=false;const freeS=(d,slot)=>who(d,slot).length>=(needBoth?2:1),free=d=>freeS(d);const draw=()=>{};
 
 /* chat + factura */
 const st={};const msgs=$('#msgs');
@@ -452,8 +457,8 @@ function calPick(minD,range,minN,done){
  const ready=()=>sel.size>=Math.max(1,minN)&&(!range||b||minN<=1);
  const paint=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
   let h=`<div class="ph"><button type="button" data-nav="-1" ${vm<=new Date(minD.getFullYear(),minD.getMonth(),1)?'disabled':''} aria-label="Mes anterior">‹</button><span>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</span><button type="button" data-nav="1" ${vm>=maxM?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="pg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`+'<span></span>'.repeat(first);
-  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),o=ok(dt);h+=`<button type="button" class="day ${o?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${o?'':'disabled'}>${d}</button>`}
-  f.innerHTML=h+`</div><p class="pn" style="font-size:12px;margin:6px 0 0">Los días tachados no tienen cuidadora disponible.</p><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
+  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),o=ok(dt);const fut=dt>=minD,sd=fut&&freeS(dt,'dia'),sn=fut&&freeS(dt,'noche');h+=`<button type="button" class="day ${o?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${o?'':'disabled'} aria-label="${d}: día ${sd?'libre':'ocupado'}, noche ${sn?'libre':'ocupada'}">${d}${fut?`<span class="sn"><i class="${sd?'ok':''}">☀</i><i class="${sn?'ok':''}">☾</i></span>`:''}</button>`}
+  f.innerHTML=h+`</div><p class="pn" style="font-size:12px;margin:6px 0 0">☀ día · ☾ noche: verde libre, gris ocupado. Los días tachados no tienen cuidadora para este servicio.</p><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
  f.onclick=e=>{const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){vm=new Date(vm.getFullYear(),vm.getMonth()+ +nv.dataset.nav,1);paint();return}
   const dy=e.target.closest('.day');if(dy&&!dy.disabled){const k=+dy.dataset.k,dt=new Date(vm.getFullYear(),vm.getMonth(),+dy.dataset.d);warn='';
    if(!range){if(sel.has(k))sel.delete(k);else sel.set(k,dt)}
