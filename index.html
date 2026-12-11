@@ -364,7 +364,7 @@ $('#faq').innerHTML=faq.map(f=>`<div class="qa"><b>${f[0]}</b><p>${f[1]}</p></di
    Un día queda ocupado si ella tiene un evento de todo el día. on = cuidadora activa (se prende/apaga en la hoja).
    Aquí, días ocupados de ejemplo. */
 const kinds={visita:['Visita',24],noche:['Noche en casa',48],paseo:['Paseo',12]};
-const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30],nbusy:[3,5,6,12,13,14,17,19,20,21,24,25,30]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31],nbusy:[2,8,9,14,15,16,17,21,22,23,24,25,31]}];
+const carers=[{n:'Manu',on:true,busy:[3,5,6,12,13,19,20,24,25,30],nbusy:[3,5,6,12,13,14,17,19,20,21,24,25,30],tbusy:[15,18,27]},{n:'Moni',on:true,busy:[2,8,9,15,16,22,23,24,25,31],nbusy:[2,8,9,14,15,16,17,21,22,23,24,25,31],tbusy:[11,18,29]}];
 /* Agenda real: hoja "Agenda · Moni & Manu" publicada en la web como CSV (pestaña Agenda).
    Pega aquí el enlace de "Publicar en la web". Mientras esté vacío, se usan los días de ejemplo. */
 const AGENDA_CSV='';
@@ -372,15 +372,17 @@ let AG=null;/* {active:{Manu:true}, days:{'2026-12-11':{Manu:{dia:'Libre',noche:
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 if(AGENDA_CSV)fetch(AGENDA_CSV,{cache:'no-store'}).then(r=>r.text()).then(t=>{
  const rows=t.trim().split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));
- const cols=rows[0].slice(2).map((h,i)=>({i:i+2,name:h.replace(/\s*(d[ií]a|noche)\s*$/i,'').trim(),slot:/noche/i.test(h)?'noche':'dia'}));
+ const cols=rows[0].slice(2).map((h,i)=>({i:i+2,name:h.replace(/\s*(ma[ñn]ana|tarde|noche)\s*$/i,'').trim(),slot:/noche/i.test(h)?'noche':/tarde/i.test(h)?'tarde':'manana'}));
  const ag={active:{},days:{}};cols.forEach(c=>{if(!(c.name in ag.active))ag.active[c.name]=/^(true|verdadero)$/i.test(rows[1][c.i]||'')});
  rows.slice(2).forEach(r=>{let k=r[0];const m=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)k=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   const o={};cols.forEach(c=>{(o[c.name]=o[c.name]||{})[c.slot]=r[c.i]});ag.days[k]=o});
  AG=ag}).catch(()=>{});
 /* visitas y paseos miran la columna "día"; las noches, la columna "noche" */
-const who=(d,slot)=>{slot=slot||(st.k==='noche'?'noche':'dia');if(AG){const day=AG.days[isoD(d)];if(!day)return[];
-  return Object.keys(AG.active).filter(n=>AG.active[n]&&day[n]&&!/^ocupad/i.test(day[n][slot]||''))}
- return carers.filter(c=>c.on&&!(slot==='noche'?c.nbusy:c.busy).includes(d.getDate())).map(c=>c.n)};let needBoth=false;const freeS=(d,slot)=>who(d,slot).length>=(needBoth?2:1),free=d=>freeS(d);const draw=()=>{};
+const curSlot=()=>st.k==='noche'?'noche':(st.fr||'dia');
+const okSlot=(get,slot)=>slot==='dia'?(okSlot(get,'manana')||okSlot(get,'tarde')):!/^ocupad/i.test(get(slot)||'');
+const who=(d,slot)=>{slot=slot||curSlot();if(AG){const day=AG.days[isoD(d)];if(!day)return[];
+  return Object.keys(AG.active).filter(n=>AG.active[n]&&day[n]&&okSlot(x=>day[n][x],slot))}
+ const D=d.getDate();return carers.filter(c=>c.on&&okSlot(x=>(x==='noche'?c.nbusy:x==='tarde'?c.busy.concat(c.tbusy):c.busy).includes(D)?'Ocupada':'Libre',slot)).map(c=>c.n)};let needBoth=false;const freeS=(d,slot)=>who(d,slot).length>=(needBoth?2:1),free=d=>freeS(d);const draw=()=>{};
 
 /* chat + factura */
 const st={};const msgs=$('#msgs');
@@ -406,7 +408,7 @@ function bill(){
  if(days>=7){const k=st.vis?'visita':st.noc?'noche':'paseo';const u=k==='paseo'?P.paseo:k==='visita'?uv:un;const lab=k==='noche'?'8ª noche':k==='visita'?'8ª visita':'8º paseo';if(days===7)L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} de regalo (vale ${money(u)})`,0]);else{L.push([`Promoción ${k==='noche'?'Noches tranquilas':'Viaje largo'}: ${lab} gratis`,-u]);tot=base-u}}
  else if(days>=5){const u5=st.vis?uv:st.noc?un:P.paseo;const dc=Math.round((days<tdays?days*u5:base)*.1);L.push(['Promoción Semana tranquila: 10% menos',-dc]);tot=base-dc}
  if(st.urg&&base){L.push(['⚡ Reserva urgente: atención en menos de 1 hora',P.urg]);tot+=P.urg}
- $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt():st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
+ $('#bill').innerHTML=`<h3>Tu factura</h3><p class="note">${st.name?'Para '+esc(st.name)+(st.petNames&&st.petNames.length?' y '+esc(st.petNames.join(', ')):'')+' · ':''}${st.date?((st.vis||st.noc||st.pas)?whenTxt()+(st.fr&&!st.noc?', en la '+FR[st.fr]:''):st.date.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Se arma mientras conversas'}</p>`+
  (tot?L.map(l=>`<div class="row"><span>${l[0]}</span><span>${l[1]<0?'−'+money(-l[1]):money(l[1])}</span></div>`).join('')+
  `<div class="row sub"><span>Lo que recibe la cuidadora</span><span>${money(tot*(1-PLAT))}</span></div><div class="row sub"><span>Tarifa de plataforma y desplazamiento (15%)</span><span>${money(tot*PLAT)}</span></div><div class="row sub"><span>IVA</span><span>No aplica</span></div>`+
  `<div class="row tot"><span>Total</span><span>${money(tot)}</span></div><div class="row ant"><span><b>Anticipo para reservar (50%)</b><br><span class="note">Por Nequi, comprobante por WhatsApp en 1 hora</span></span><span>${money(tot/2)}</span></div><div class="row"><span>Saldo el día del servicio</span><span>${money(tot/2)}</span></div>`+
@@ -457,8 +459,8 @@ function calPick(minD,range,minN,done){
  const ready=()=>sel.size>=Math.max(1,minN)&&(!range||b||minN<=1);
  const paint=()=>{const y=vm.getFullYear(),m=vm.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
   let h=`<div class="ph"><button type="button" data-nav="-1" ${vm<=new Date(minD.getFullYear(),minD.getMonth(),1)?'disabled':''} aria-label="Mes anterior">‹</button><span>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</span><button type="button" data-nav="1" ${vm>=maxM?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="pg">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}`+'<span></span>'.repeat(first);
-  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),o=ok(dt);const fut=dt>=minD,sd=fut&&freeS(dt,'dia'),sn=fut&&freeS(dt,'noche');h+=`<button type="button" class="day ${o?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${o?'':'disabled'} aria-label="${d}: día ${sd?'libre':'ocupado'}, noche ${sn?'libre':'ocupada'}">${d}${fut?`<span class="sn"><i class="${sd?'ok':''}">☀</i><i class="${sn?'ok':''}">☾</i></span>`:''}</button>`}
-  f.innerHTML=h+`</div><p class="pn" style="font-size:12px;margin:6px 0 0">☀ día · ☾ noche: verde libre, gris ocupado. Los días tachados no tienen cuidadora para este servicio.</p><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
+  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoK(dt),o=ok(dt);const fut=dt>=minD,sm=fut&&freeS(dt,'manana'),stt=fut&&freeS(dt,'tarde'),sn=fut&&freeS(dt,'noche');h+=`<button type="button" class="day ${o?'free':'full'}${sel.has(k)?' sel':''}" data-k="${k}" data-d="${d}" ${o?'':'disabled'} aria-label="${d}: mañana ${sm?'libre':'ocupada'}, tarde ${stt?'libre':'ocupada'}, noche ${sn?'libre':'ocupada'}">${d}${fut?`<span class="sn"><i class="${sm?'ok':''}">M</i><i class="${stt?'ok':''}">T</i><i class="${sn?'ok':''}">N</i></span>`:''}</button>`}
+  f.innerHTML=h+`</div><p class="pn" style="font-size:12px;margin:6px 0 0">M mañana · T tarde · N noche: verde libre, gris ocupado. Los días tachados no tienen cuidadora ${noche?'para noches':st.fr?'en la '+(st.fr==='tarde'?'tarde':'mañana'):'de día'}.</p><p class="pn">${hint()}</p><button type="button" class="btn go" data-ok ${ready()?'':'disabled'}>${noche?'Usar estas noches':'Usar estos días'}</button>`};
  f.onclick=e=>{const nv=e.target.closest('[data-nav]');if(nv&&!nv.disabled){vm=new Date(vm.getFullYear(),vm.getMonth()+ +nv.dataset.nav,1);paint();return}
   const dy=e.target.closest('.day');if(dy&&!dy.disabled){const k=+dy.dataset.k,dt=new Date(vm.getFullYear(),vm.getMonth(),+dy.dataset.d);warn='';
    if(!range){if(sel.has(k))sel.delete(k);else sel.set(k,dt)}
@@ -478,7 +480,7 @@ function promoFlow(t){
  say(`¡Hola! Somos Moni y Manu. ¿Quieres cotizar la promoción <b>${esc(t)}</b>? ${esc(P1.d||'')}`);
  opts(['Sí, cotizar esta promoción','No, ver otras opciones'],i=>{
   if(i){st.promo=null;start();return}
-  const go=()=>{step(4);say(`Toca en el calendario el día de inicio y el día final. Para esta promoción los días van seguidos, mínimo ${minN} ${st.k==='noche'?'noches':'días'}.`);
+  const go=()=>{if(st.k!=='noche'&&!st.fr){franja(go);return}step(4);say(`Toca en el calendario el día de inicio y el día final. Para esta promoción los días van seguidos, mínimo ${minN} ${st.k==='noche'?'noches':'días'}.`);
    calPick(minDate(),1,minN,n=>{setCount(n);say(`¡Listo! ${n} ${st.k==='noche'?'noches':'días'} seguidos${n>=8?': el 8º va gratis':n===7?': te regalamos el 8º':n>=5?': 10% menos':''}. Ahora, para separarte esas fechas, necesito unos datos.`);lead()})};
   if(t==='Noches tranquilas'){st.k='noche';go();return}
   step(2);say('¿Qué servicio necesitas?');opts(['Visitas','Noches en casa','Paseos'],j=>{st.k=['visita','noche','paseo'][j];go()})})}
@@ -487,7 +489,11 @@ function promoAfterPets(){
   const minN=st.promo==='Semana tranquila'?5:7;calPick(minDate(),1,minN,n=>{setCount(n);promoAfterPets()});return}
  bill();
  if(st.dog&&st.k!=='paseo'){say('¿Quieres sumar horas de paseo? Luego eliges el día y la franja, por ejemplo de 7 a 8 a. m.');opts(['No, gracias','1 hora en total','2 horas en total'],j=>{st.pas=j;bill();zone()})}else zone()}
-function dates(){
+const FR={manana:'mañana (8 a. m. a 12 m.)',tarde:'tarde (2 a 6 p. m.)'};
+function franja(cb){if(st.k==='noche'||st.fr){cb();return}
+ say(st.k==='paseo'?'¿En qué franja prefieres los paseos?':'¿En qué franja prefieres las visitas?');
+ opts(['Mañana (8 a. m. a 12 m.)','Tarde (2 a 6 p. m.)'],i=>{st.fr=i?'tarde':'manana';bill();cb()})}
+function dates(){if(st.k!=='noche'&&!st.fr&&!st.urg){franja(dates);return}
  step(4);const h=st.urg?0:kinds[st.k][1];
  const minD=(()=>{const n=new Date();if(st.urg)return new Date(n.getFullYear(),n.getMonth(),n.getDate());const d=new Date(Date.now()+h*36e5);d.setDate(d.getDate()+1);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
  if(st.urg)st.date=minD;
@@ -526,7 +532,7 @@ function urgentCheck(){
  msgs.append(d);msgs.scrollTop=msgs.scrollHeight}
 function reserve(){
   const code='MM-'+String(Math.floor(1000+Math.random()*9000));st.res={code,ant:st.tot/2,desc:(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`)+' '+whenTxt()};const lim=new Date(Date.now()+36e5),hh=lim.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
-  const fecha=whenTxt(1),serv=st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`;
+  const fecha=whenTxt(1),serv=(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`)+(st.fr&&!st.noc?` en la ${FR[st.fr]}`:'');
   const des=st.L.map(l=>`• ${l[0]}: ${l[1]<0?'−'+money(-l[1]):money(l[1])}`).join('\n');
   say(`¡Reservado por 1 hora! Tu código es <b>${code}</b>. Envía ${money(st.tot/2)} al Nequi de Moni & Manu y luego toca el botón para mandarnos el comprobante por WhatsApp antes de las ${hh}.`);
   const txt=`Hola, soy ${st.name}. Envío el comprobante de mi reserva ${code}: ${serv} ${fecha}. Total ${money(st.tot)}, anticipo ${money(st.tot/2)}. (Adjunto la foto del comprobante)`;
