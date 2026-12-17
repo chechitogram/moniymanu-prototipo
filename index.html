@@ -546,7 +546,7 @@ function finish(){
  opts(['Sí, enviar solicitud','Todavía no'],i=>{if(i){say('Perfecto, guardé tu cotización. Te escribo si se llenan las fechas.');return}
   reserve()})}
 /* MVP sin IA: la solicitud va a la hoja "Solicitudes" y llega por correo a Moni y Manu, que le escriben al cliente */
-const SOLICITUD_URL='';/* URL de la app web de Apps Script (termina en /exec) */
+const SOLICITUD_URL='https://script.google.com/macros/s/AKfycbxLUgxq5BgjP0J8Nt7Cl2pJ82fz0YuZPu75qwH2ZFzTRowbU7rjx_4z8THf-LhKN48D/exec';/* URL de la app web de Apps Script (termina en /exec) */
 function enviar(d){if(!SOLICITUD_URL)return Promise.reject();return fetch(SOLICITUD_URL,{method:'POST',body:JSON.stringify(d)}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0})}
 function reserve(){
   const code='MM-'+String(Math.floor(1000+Math.random()*9000));
