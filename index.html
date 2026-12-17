@@ -454,7 +454,7 @@ function pet(){
  const L=['1 gato','2 gatos','3 gatos','Más de 3 gatos','1 perro','2 perros','3 perros','Más de 3 perros','Gatos y perros','Otro animal'];
  const both=()=>{if(st.pets>3){needBoth=true;draw();say('Como son más de 3, van <b>Moni y Manu juntas</b>. Solo te mostramos los días en que las dos están libres, y la factura ya incluye a las dos.')}};
  opts(L,i=>{
-  st.pets=[1,2,3,4,1,2,3,4,2,1][i];st.dog=i>=4&&i<=8;
+  st.pets=[1,2,3,4,1,2,3,4,2,1][i];st.dog=i>=4&&i<=8;st.especie=i<4?'Gato':i<8?'Perro':i===8?'Gatos y perros':'Otro';
   if(i===9)say('Con otros animales la reserva queda como solicitud: la revisamos y el valor puede cambiar.');
   if(i===3||i===7||i===8){say('¿Cuántos son en total?');
    const base=i===8?2:4,C=Array.from({length:7-base},(_,k)=>String(base+k));
@@ -553,7 +553,7 @@ function reserve(){
   const serv=(st.vis?`${st.vis} visitas`:st.noc?`${st.noc} noches en casa`:`${st.pas} horas de paseo`);
   st.res={code,ant:st.tot/2,desc:serv+' '+whenTxt()};
   const d={tipo:'Reserva',codigo:code,urgente:!!st.urg,nombre:st.name,celular:st.phone,correo:st.mail||'',servicio:serv+(st.cu>1?' (van las 2 cuidadoras)':''),fechas:whenTxt(1),
-   franja:st.noc?'noche (quedada)':(st.fr?FR[st.fr]:''),mascotas:st.pets||1,nombresMascotas:(st.petNames||[]).join(', '),barrio:st.barrio||'',vacunas:st.vac||'',
+   franja:st.noc?'noche (quedada)':(st.fr?FR[st.fr]:''),mascotas:st.pets||1,nombresMascotas:(st.petNames||[]).join(', '),barrio:st.barrio||'',vacunas:st.vac||'',especie:st.especie||'',
    total:money(st.tot),anticipo:money(st.tot/2),desglose:st.L.map(l=>`• ${l[0]}: ${l[1]<0?'−'+money(-l[1]):money(l[1])}`).join('\n'),notas:st.urg?'Pidió reserva urgente':''};
   const w=say('Enviando tu solicitud…');
   enviar(d).then(()=>{w.innerHTML=`¡Listo, ${esc(st.name)}! Recibimos tu solicitud <b>${code}</b>. Moni o Manu te escriben al <b>${esc(st.phone)}</b> en máximo 3 horas (de 7 a. m. a 9 p. m.) para confirmar quién te cuida y pedirte el anticipo de <b>${money(st.tot/2)}</b> por Nequi.`;
